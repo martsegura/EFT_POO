@@ -66,6 +66,27 @@
     -fx-background-color: #d8e3f2;
 }
 
+.indicadores {
+    -fx-alignment: center-left;
+}
+
+.indicador {
+    -fx-padding: 10 12 10 12;
+    -fx-background-color: #ffffff;
+    -fx-border-color: #c9d4e3;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #16263d;
+}
+
+.indicador-valor {
+    -fx-background-color: #1d3557;
+    -fx-border-color: #1d3557;
+    -fx-text-fill: #f4c95d;
+}
+
 .table-view {
     -fx-background-color: #ffffff;
     -fx-border-color: #c9d4e3;

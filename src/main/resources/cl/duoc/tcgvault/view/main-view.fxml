@@ -143,6 +143,13 @@
 
         <!-- Tabla -->
         <VBox spacing="8" HBox.hgrow="ALWAYS">
+            <HBox spacing="10" styleClass="indicadores">
+                <Label fx:id="lblCantidadCartas" text="Cartas registradas: 0"
+                       styleClass="indicador" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <Label fx:id="lblValorTotal" text="Valor total calculado: $0"
+                       styleClass="indicador indicador-valor" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            </HBox>
+
             <TextField fx:id="txtBuscar" maxWidth="Infinity"
                        promptText="Buscar por código, nombre, RUT o coleccionista"/>
 

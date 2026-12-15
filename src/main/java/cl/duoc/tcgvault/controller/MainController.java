@@ -12,6 +12,7 @@ import cl.duoc.tcgvault.model.CartaPokemon;
 import cl.duoc.tcgvault.model.Coleccionista;
 import cl.duoc.tcgvault.model.Condicion;
 import cl.duoc.tcgvault.model.EstadoCarta;
+import cl.duoc.tcgvault.model.IndicadoresCarta;
 import cl.duoc.tcgvault.model.Juego;
 import cl.duoc.tcgvault.model.LimiteColeccionistaException;
 import cl.duoc.tcgvault.model.Rareza;
@@ -79,6 +80,8 @@ public class MainController {
     @FXML private ComboBox<CartaMitos.TipoMitos> cbTipoMitos;
 
     @FXML private TextField txtBuscar;
+    @FXML private Label lblCantidadCartas;
+    @FXML private Label lblValorTotal;
 
     @FXML private TableView<Carta> tabla;
     @FXML private TableColumn<Carta, Integer> colId;
@@ -444,6 +447,17 @@ public class MainController {
             todas.clear();
             mostrarError("Error al leer las cartas: " + e.getMessage());
         }
+        actualizarIndicadores();
+    }
+
+    /**
+     * I4: los indicadores se calculan sobre todas las cartas registradas,
+     * no sobre la lista filtrada por la búsqueda.
+     */
+    private void actualizarIndicadores() {
+        lblCantidadCartas.setText("Cartas registradas: " + IndicadoresCarta.contar(todas));
+        lblValorTotal.setText("Valor total calculado: "
+                + formatearPrecio(IndicadoresCarta.sumarPrecioCalculado(todas)));
     }
 
     private void cargarColeccionistas() {
