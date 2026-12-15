@@ -81,8 +81,8 @@ public class MainController {
     @FXML private ComboBox<CartaMitos.RazaMitos> cbRazaMitos;
     @FXML private ComboBox<CartaMitos.TipoMitos> cbTipoMitos;
 
-    @FXML private Button btnTogglePanelDerecho;
-    @FXML private VBox panelDerecho;
+    @FXML private Button btnToggleRegistro;
+    @FXML private VBox panelRegistro;
     @FXML private TextField txtBuscar;
     @FXML private Label lblCantidadCartas;
     @FXML private Label lblValorTotal;
@@ -206,11 +206,11 @@ public class MainController {
     }
 
     @FXML
-    private void onTogglePanelDerecho() {
-        boolean mostrar = !panelDerecho.isVisible();
-        panelDerecho.setVisible(mostrar);
-        panelDerecho.setManaged(mostrar);
-        btnTogglePanelDerecho.setText(mostrar ? "-" : "+");
+    private void onToggleRegistro() {
+        boolean mostrar = !panelRegistro.isVisible();
+        panelRegistro.setVisible(mostrar);
+        panelRegistro.setManaged(mostrar);
+        btnToggleRegistro.setText(mostrar ? "-" : "+");
     }
 
     @FXML

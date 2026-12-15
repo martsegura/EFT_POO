@@ -27,7 +27,8 @@
     <HBox spacing="16" VBox.vgrow="ALWAYS">
 
         <!-- Formulario en pestañas -->
-        <VBox spacing="10" prefWidth="480" minWidth="480" styleClass="card-panel">
+        <VBox fx:id="panelRegistro" spacing="10" prefWidth="480" minWidth="480"
+              styleClass="card-panel" visible="false" managed="false">
             <TabPane fx:id="tabsRegistro" tabClosingPolicy="UNAVAILABLE"
                      styleClass="tabs-registro" VBox.vgrow="ALWAYS">
 
@@ -242,41 +243,38 @@
         <!-- Tabla -->
         <VBox spacing="8" HBox.hgrow="ALWAYS">
             <HBox spacing="10" styleClass="indicadores">
-                <Button fx:id="btnTogglePanelDerecho" text="+" onAction="#onTogglePanelDerecho"
+                <Button fx:id="btnToggleRegistro" text="+" onAction="#onToggleRegistro"
                         styleClass="toggle-panel" minWidth="34" prefWidth="34" maxWidth="34"
-                        accessibleText="Mostrar u ocultar las cartas registradas"/>
+                        accessibleText="Mostrar u ocultar el registro de cartas y coleccionistas"/>
                 <Label fx:id="lblCantidadCartas" text="Cartas registradas: 0"
                        styleClass="indicador" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                 <Label fx:id="lblValorTotal" text="Valor total calculado: $0"
                        styleClass="indicador indicador-valor" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
             </HBox>
 
-            <VBox fx:id="panelDerecho" spacing="8" VBox.vgrow="ALWAYS"
-                  visible="false" managed="false">
-                <VBox spacing="3">
-                    <Label text="Buscar carta" labelFor="$txtBuscar" styleClass="campo-label"/>
-                    <TextField fx:id="txtBuscar" maxWidth="Infinity"
-                               promptText="Buscar por código, nombre, RUT o coleccionista"/>
-                </VBox>
-
-                <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
-                    <columns>
-                        <TableColumn fx:id="colId" text="ID" prefWidth="45"/>
-                        <TableColumn fx:id="colJuego" text="Juego" prefWidth="105"/>
-                        <TableColumn fx:id="colCodigo" text="Código" prefWidth="90"/>
-                        <TableColumn fx:id="colNombre" text="Nombre" prefWidth="150"/>
-                        <TableColumn fx:id="colColeccionista" text="Coleccionista" prefWidth="140"/>
-                        <TableColumn fx:id="colEstado" text="Estado" prefWidth="85"/>
-                        <TableColumn fx:id="colPrecio" text="Precio calculado" prefWidth="110"/>
-                        <TableColumn fx:id="colDetalle" text="Detalle" prefWidth="190"/>
-                    </columns>
-                </TableView>
-
-                <HBox spacing="8">
-                    <Button fx:id="btnEditar" text="Editar" onAction="#onEditar"/>
-                    <Button fx:id="btnEliminar" text="Eliminar" onAction="#onEliminar"/>
-                </HBox>
+            <VBox spacing="3">
+                <Label text="Buscar carta" labelFor="$txtBuscar" styleClass="campo-label"/>
+                <TextField fx:id="txtBuscar" maxWidth="Infinity"
+                           promptText="Buscar por código, nombre, RUT o coleccionista"/>
             </VBox>
+
+            <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colId" text="ID" prefWidth="45"/>
+                    <TableColumn fx:id="colJuego" text="Juego" prefWidth="105"/>
+                    <TableColumn fx:id="colCodigo" text="Código" prefWidth="90"/>
+                    <TableColumn fx:id="colNombre" text="Nombre" prefWidth="150"/>
+                    <TableColumn fx:id="colColeccionista" text="Coleccionista" prefWidth="140"/>
+                    <TableColumn fx:id="colEstado" text="Estado" prefWidth="85"/>
+                    <TableColumn fx:id="colPrecio" text="Precio calculado" prefWidth="110"/>
+                    <TableColumn fx:id="colDetalle" text="Detalle" prefWidth="190"/>
+                </columns>
+            </TableView>
+
+            <HBox spacing="8">
+                <Button fx:id="btnEditar" text="Editar" onAction="#onEditar"/>
+                <Button fx:id="btnEliminar" text="Eliminar" onAction="#onEliminar"/>
+            </HBox>
         </VBox>
     </HBox>
 
