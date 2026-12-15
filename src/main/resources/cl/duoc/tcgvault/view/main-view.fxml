@@ -182,11 +182,13 @@
                 <Label fx:id="lblVistaPrevia" maxWidth="Infinity" wrapText="true"
                        styleClass="vista-previa"/>
 
-                <HBox spacing="8">
+                <HBox spacing="6">
                     <Button fx:id="btnRegistrar" text="Registrar" defaultButton="true"
                             prefWidth="150" onAction="#onRegistrar"/>
                     <Button fx:id="btnCancelar" text="Cancelar edición" disable="true"
                             onAction="#onCancelar"/>
+                    <Button text="Limpiar formulario" styleClass="secundario"
+                            onAction="#onLimpiarFormularioCarta"/>
                 </HBox>
             </VBox>
 
@@ -242,9 +244,11 @@
                 <Label text="Al guardar, el coleccionista quedará seleccionado en el formulario de nueva carta."
                        wrapText="true" styleClass="ayuda"/>
 
-                <HBox spacing="8">
+                <HBox spacing="6">
                     <Button fx:id="btnGuardarColeccionista" text="Guardar coleccionista"
                             onAction="#onGuardarColeccionista"/>
+                    <Button text="Limpiar formulario" styleClass="secundario"
+                            onAction="#onLimpiarFormularioColeccionista"/>
                 </HBox>
             </VBox>
         </VBox>

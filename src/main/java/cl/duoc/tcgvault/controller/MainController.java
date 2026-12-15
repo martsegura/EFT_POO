@@ -225,6 +225,18 @@ public class MainController {
         ocultarFormularios();
     }
 
+    @FXML
+    private void onLimpiarFormularioCarta() {
+        limpiarFormulario();
+        mostrarInfo("Formulario de carta restablecido.");
+    }
+
+    @FXML
+    private void onLimpiarFormularioColeccionista() {
+        limpiarFormularioColeccionista();
+        mostrarInfo("Formulario de coleccionista restablecido.");
+    }
+
     private void mostrarFormularioCarta() {
         panelRegistro.setVisible(true);
         panelRegistro.setManaged(true);
