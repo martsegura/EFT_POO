@@ -11,6 +11,7 @@
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
@@ -29,7 +30,13 @@
               styleClass="card-panel" visible="false" managed="false">
 
             <VBox fx:id="formularioCarta" spacing="8" maxWidth="Infinity">
-                <Label text="Nueva carta" styleClass="subtitulo"/>
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Label text="Nueva carta" styleClass="subtitulo"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="✕" onAction="#onCerrarFormulario"
+                            styleClass="cerrar-formulario"
+                            accessibleText="Cerrar formulario de nueva carta"/>
+                </HBox>
 
                 <GridPane hgap="10" vgap="8">
                     <columnConstraints>
@@ -185,7 +192,13 @@
 
             <VBox fx:id="formularioColeccionista" spacing="10" maxWidth="Infinity"
                   visible="false" managed="false">
-                <Label text="Nuevo coleccionista" styleClass="subtitulo"/>
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Label text="Nuevo coleccionista" styleClass="subtitulo"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="✕" onAction="#onCerrarFormulario"
+                            styleClass="cerrar-formulario"
+                            accessibleText="Cerrar formulario de nuevo coleccionista"/>
+                </HBox>
 
                 <GridPane hgap="10" vgap="8">
                     <columnConstraints>

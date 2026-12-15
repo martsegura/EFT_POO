@@ -121,6 +121,23 @@
     -fx-font-weight: bold;
 }
 
+.cerrar-formulario {
+    -fx-background-color: #eef2f8;
+    -fx-text-fill: #3b4c63;
+    -fx-border-color: #cdd8e6;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-padding: 2 8 2 8;
+    -fx-font-size: 12px;
+    -fx-min-width: 30;
+}
+
+.cerrar-formulario:hover {
+    -fx-background-color: #fbe9e9;
+    -fx-text-fill: #9b1c1c;
+    -fx-border-color: #e7b4b4;
+}
+
 .indicador {
     -fx-padding: 12 14 12 14;
     -fx-background-color: #ffffff;

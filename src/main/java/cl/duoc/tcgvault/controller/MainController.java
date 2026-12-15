@@ -208,20 +208,21 @@ public class MainController {
 
     @FXML
     private void onToggleFormularioCarta() {
-        if (formularioCarta.isVisible()) {
-            ocultarFormularios();
-        } else {
+        if (!formularioCarta.isVisible()) {
             mostrarFormularioCarta();
         }
     }
 
     @FXML
     private void onToggleFormularioColeccionista() {
-        if (formularioColeccionista.isVisible()) {
-            ocultarFormularios();
-        } else {
+        if (!formularioColeccionista.isVisible()) {
             mostrarFormularioColeccionista();
         }
+    }
+
+    @FXML
+    private void onCerrarFormulario() {
+        ocultarFormularios();
     }
 
     private void mostrarFormularioCarta() {
@@ -231,8 +232,6 @@ public class MainController {
         formularioCarta.setManaged(true);
         formularioColeccionista.setVisible(false);
         formularioColeccionista.setManaged(false);
-        btnAgregarCarta.setText("Cerrar carta");
-        btnAgregarColeccionista.setText("Agregar coleccionista");
     }
 
     private void mostrarFormularioColeccionista() {
@@ -242,8 +241,6 @@ public class MainController {
         formularioCarta.setManaged(false);
         formularioColeccionista.setVisible(true);
         formularioColeccionista.setManaged(true);
-        btnAgregarCarta.setText("Agregar carta");
-        btnAgregarColeccionista.setText("Cerrar coleccionista");
     }
 
     private void ocultarFormularios() {
@@ -253,8 +250,6 @@ public class MainController {
         formularioCarta.setManaged(false);
         formularioColeccionista.setVisible(false);
         formularioColeccionista.setManaged(false);
-        btnAgregarCarta.setText("Agregar carta");
-        btnAgregarColeccionista.setText("Agregar coleccionista");
     }
 
     @FXML
