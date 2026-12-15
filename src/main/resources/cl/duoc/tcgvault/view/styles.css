@@ -1,39 +1,42 @@
+/* TCG Vault - diseno moderno con bordes redondeados suaves */
+
 .root {
     -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
     -fx-font-size: 13px;
-    -fx-background-color: #eef2f7;
+    -fx-background-color: #f3f5f9;
 }
 
 .titulo {
-    -fx-font-size: 20px;
+    -fx-font-size: 22px;
     -fx-font-weight: bold;
-    -fx-text-fill: #16263d;
+    -fx-text-fill: #14213d;
 }
 
 .subtitulo {
-    -fx-font-size: 14px;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
-    -fx-text-fill: #16263d;
+    -fx-text-fill: #14213d;
 }
 
 .subtitulo-pequeno {
     -fx-font-size: 12px;
     -fx-font-weight: bold;
-    -fx-text-fill: #5a6b80;
+    -fx-text-fill: #5b6b82;
 }
 
 .campo-label {
     -fx-font-size: 12px;
     -fx-font-weight: bold;
-    -fx-text-fill: #33475f;
+    -fx-text-fill: #3b4c63;
 }
 
 .card-panel {
     -fx-background-color: #ffffff;
-    -fx-border-color: #c9d4e3;
-    -fx-border-radius: 6;
-    -fx-background-radius: 6;
-    -fx-padding: 12;
+    -fx-background-radius: 12;
+    -fx-border-color: #dce4ee;
+    -fx-border-radius: 12;
+    -fx-padding: 16;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.10), 16, 0, 0, 4);
 }
 
 .form-scroll {
@@ -45,16 +48,23 @@
     -fx-background-color: transparent;
 }
 
+/* Botones */
 .button {
-    -fx-background-color: #1d3557;
+    -fx-background-color: #243b63;
     -fx-text-fill: #ffffff;
-    -fx-background-radius: 4;
-    -fx-padding: 6 14 6 14;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-padding: 8 16 8 16;
     -fx-cursor: hand;
 }
 
 .button:hover {
-    -fx-background-color: #2b4c78;
+    -fx-background-color: #2f4d7d;
+}
+
+.button:pressed {
+    -fx-background-color: #1c3052;
 }
 
 .button:disabled {
@@ -62,50 +72,90 @@
 }
 
 .secundario {
-    -fx-background-color: #e8eef7;
-    -fx-text-fill: #1d3557;
-    -fx-border-color: #b9c9de;
-    -fx-border-radius: 4;
+    -fx-background-color: #eef2f8;
+    -fx-text-fill: #243b63;
+    -fx-border-color: #cdd8e6;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
 }
 
 .secundario:hover {
-    -fx-background-color: #d8e3f2;
+    -fx-background-color: #e1e9f4;
 }
 
+/* Campos de entrada */
+.combo-box,
+.text-field,
+.date-picker {
+    -fx-background-color: #fbfcfe;
+    -fx-background-radius: 7;
+    -fx-border-color: #ccd6e3;
+    -fx-border-radius: 7;
+}
+
+.text-field {
+    -fx-padding: 7 10 7 10;
+}
+
+.text-field:focused,
+.combo-box:focused,
+.date-picker:focused {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #4a78bd;
+}
+
+.combo-box .list-cell {
+    -fx-text-fill: #1f2a3a;
+    -fx-padding: 4 6 4 6;
+}
+
+.date-picker .text-field {
+    -fx-border-color: transparent;
+    -fx-background-color: transparent;
+}
+
+/* Indicadores I4 */
 .indicadores {
     -fx-alignment: center-left;
 }
 
 .indicador {
-    -fx-padding: 10 12 10 12;
+    -fx-padding: 12 14 12 14;
     -fx-background-color: #ffffff;
-    -fx-border-color: #c9d4e3;
-    -fx-border-radius: 4;
-    -fx-background-radius: 4;
+    -fx-background-radius: 10;
+    -fx-border-color: #dce4ee;
+    -fx-border-radius: 10;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-text-fill: #16263d;
+    -fx-text-fill: #14213d;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.08), 12, 0, 0, 3);
 }
 
 .indicador-valor {
-    -fx-background-color: #1d3557;
-    -fx-border-color: #1d3557;
+    -fx-background-color: linear-gradient(to right, #1e355c, #274b7a);
+    -fx-border-color: #1e355c;
     -fx-text-fill: #f4c95d;
 }
 
+/* Tabla */
 .table-view {
     -fx-background-color: #ffffff;
-    -fx-border-color: #c9d4e3;
+    -fx-background-radius: 10;
+    -fx-border-color: #dce4ee;
+    -fx-border-radius: 10;
+    -fx-padding: 0;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.08), 12, 0, 0, 3);
 }
 
 .table-view .column-header-background {
-    -fx-background-color: #1d3557;
+    -fx-background-color: linear-gradient(to bottom, #27456f, #1d3557);
+    -fx-background-radius: 9 9 0 0;
 }
 
 .table-view .column-header,
 .table-view .filler {
     -fx-background-color: transparent;
-    -fx-pref-height: 34px;
+    -fx-pref-height: 36px;
 }
 
 .table-view .column-header .label {
@@ -116,38 +166,35 @@
 .table-row-cell {
     -fx-background-color: #ffffff;
     -fx-table-cell-border-color: transparent;
+    -fx-cell-size: 32px;
 }
 
 .table-row-cell:odd {
-    -fx-background-color: #f5f8fc;
+    -fx-background-color: #f7f9fc;
 }
 
 .table-row-cell:selected {
-    -fx-background-color: #d6e4f5;
-    -fx-text-fill: #16263d;
+    -fx-background-color: #dbe7f7;
+    -fx-text-fill: #14213d;
 }
 
 .table-cell {
-    -fx-padding: 4 6 4 6;
+    -fx-padding: 5 8 5 8;
+    -fx-border-color: transparent;
 }
 
+/* Vista previa y mensajes */
 .vista-previa {
-    -fx-padding: 6 8 6 8;
-    -fx-background-color: #f5f8fc;
-    -fx-border-color: #c9d4e3;
-    -fx-border-radius: 3;
-    -fx-text-fill: #1d3557;
+    -fx-padding: 8 10 8 10;
+    -fx-background-color: #f7f9fc;
+    -fx-background-radius: 8;
+    -fx-border-color: #dce4ee;
+    -fx-border-radius: 8;
+    -fx-text-fill: #243b63;
 }
 
 .mensaje {
-    -fx-padding: 8 10 8 10;
-    -fx-background-color: #eef3f8;
-    -fx-border-color: #a8c1d9;
-    -fx-text-fill: #1f3a56;
-}
-
-.combo-box,
-.text-field,
-.date-picker {
-    -fx-background-radius: 3;
+    -fx-padding: 10 12 10 12;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
 }
