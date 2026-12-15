@@ -29,7 +29,6 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
-import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -63,7 +62,9 @@ public class MainController {
     @FXML private ComboBox<EstadoCarta> cbEstado;
     @FXML private ComboBox<Coleccionista> cbColeccionista;
 
-    @FXML private TabPane tabsRegistro;
+    @FXML private VBox panelRegistro;
+    @FXML private VBox formularioCarta;
+    @FXML private VBox formularioColeccionista;
     @FXML private TextField txtRut;
     @FXML private TextField txtTelefono;
     @FXML private TextField txtNombreColeccionista;
@@ -81,8 +82,8 @@ public class MainController {
     @FXML private ComboBox<CartaMitos.RazaMitos> cbRazaMitos;
     @FXML private ComboBox<CartaMitos.TipoMitos> cbTipoMitos;
 
-    @FXML private Button btnToggleRegistro;
-    @FXML private VBox panelRegistro;
+    @FXML private Button btnAgregarCarta;
+    @FXML private Button btnAgregarColeccionista;
     @FXML private TextField txtBuscar;
     @FXML private Label lblCantidadCartas;
     @FXML private Label lblValorTotal;
@@ -206,11 +207,54 @@ public class MainController {
     }
 
     @FXML
-    private void onToggleRegistro() {
-        boolean mostrar = !panelRegistro.isVisible();
-        panelRegistro.setVisible(mostrar);
-        panelRegistro.setManaged(mostrar);
-        btnToggleRegistro.setText(mostrar ? "Cerrar registro" : "Agregar carta");
+    private void onToggleFormularioCarta() {
+        if (formularioCarta.isVisible()) {
+            ocultarFormularios();
+        } else {
+            mostrarFormularioCarta();
+        }
+    }
+
+    @FXML
+    private void onToggleFormularioColeccionista() {
+        if (formularioColeccionista.isVisible()) {
+            ocultarFormularios();
+        } else {
+            mostrarFormularioColeccionista();
+        }
+    }
+
+    private void mostrarFormularioCarta() {
+        panelRegistro.setVisible(true);
+        panelRegistro.setManaged(true);
+        formularioCarta.setVisible(true);
+        formularioCarta.setManaged(true);
+        formularioColeccionista.setVisible(false);
+        formularioColeccionista.setManaged(false);
+        btnAgregarCarta.setText("Cerrar carta");
+        btnAgregarColeccionista.setText("Agregar coleccionista");
+    }
+
+    private void mostrarFormularioColeccionista() {
+        panelRegistro.setVisible(true);
+        panelRegistro.setManaged(true);
+        formularioCarta.setVisible(false);
+        formularioCarta.setManaged(false);
+        formularioColeccionista.setVisible(true);
+        formularioColeccionista.setManaged(true);
+        btnAgregarCarta.setText("Agregar carta");
+        btnAgregarColeccionista.setText("Cerrar coleccionista");
+    }
+
+    private void ocultarFormularios() {
+        panelRegistro.setVisible(false);
+        panelRegistro.setManaged(false);
+        formularioCarta.setVisible(false);
+        formularioCarta.setManaged(false);
+        formularioColeccionista.setVisible(false);
+        formularioColeccionista.setManaged(false);
+        btnAgregarCarta.setText("Agregar carta");
+        btnAgregarColeccionista.setText("Agregar coleccionista");
     }
 
     @FXML
@@ -314,7 +358,7 @@ public class MainController {
             cbColeccionista.getItems().add(nuevo);
             cbColeccionista.setValue(nuevo);
             limpiarFormularioColeccionista();
-            tabsRegistro.getSelectionModel().select(0);
+            mostrarFormularioCarta();
             mostrarExito("Coleccionista " + nuevo.getNombre()
                     + " registrado correctamente y seleccionado para la carta.");
         } catch (IllegalArgumentException | PersistenciaException e) {

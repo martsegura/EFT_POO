@@ -5,8 +5,6 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.Tab?>
-<?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
@@ -26,226 +24,229 @@
 
     <HBox spacing="16" VBox.vgrow="ALWAYS">
 
-        <!-- Formulario en pestañas -->
+        <!-- Formularios desplegables -->
         <VBox fx:id="panelRegistro" spacing="10" prefWidth="480" minWidth="480"
               styleClass="card-panel" visible="false" managed="false">
-            <TabPane fx:id="tabsRegistro" tabClosingPolicy="UNAVAILABLE"
-                     styleClass="tabs-registro" VBox.vgrow="ALWAYS">
 
-                <Tab text="Registrar carta">
-                    <VBox spacing="8" styleClass="tab-contenido">
-                        <GridPane hgap="10" vgap="8">
-                            <columnConstraints>
-                                <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
-                                <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
-                            </columnConstraints>
+            <VBox fx:id="formularioCarta" spacing="8" maxWidth="Infinity">
+                <Label text="Nueva carta" styleClass="subtitulo"/>
 
-                            <VBox spacing="3" maxWidth="Infinity"
-                                  GridPane.rowIndex="0" GridPane.columnIndex="0">
-                                <Label text="Juego *" labelFor="$cbJuego" styleClass="campo-label"/>
-                                <ComboBox fx:id="cbJuego" promptText="Seleccione el juego"
-                                          maxWidth="Infinity"/>
-                            </VBox>
+                <GridPane hgap="10" vgap="8">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                        <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                    </columnConstraints>
 
-                            <VBox spacing="3" maxWidth="Infinity"
-                                  GridPane.rowIndex="0" GridPane.columnIndex="1">
-                                <Label text="Código *" labelFor="$txtCodigo" styleClass="campo-label"/>
-                                <TextField fx:id="txtCodigo" promptText="Ej: PKM-0001"
-                                           maxWidth="Infinity"/>
-                            </VBox>
-
-                            <VBox spacing="3" maxWidth="Infinity"
-                                  GridPane.rowIndex="1" GridPane.columnIndex="0"
-                                  GridPane.columnSpan="2">
-                                <Label text="Nombre *" labelFor="$txtNombre" styleClass="campo-label"/>
-                                <TextField fx:id="txtNombre" promptText="Ej: Dragón de Ceniza"
-                                           maxWidth="Infinity"/>
-                            </VBox>
-
-                            <VBox spacing="3" maxWidth="Infinity"
-                                  GridPane.rowIndex="2" GridPane.columnIndex="0">
-                                <Label text="Rareza *" labelFor="$cbRareza" styleClass="campo-label"/>
-                                <ComboBox fx:id="cbRareza" promptText="Seleccione la rareza"
-                                          maxWidth="Infinity"/>
-                            </VBox>
-
-                            <VBox spacing="3" maxWidth="Infinity"
-                                  GridPane.rowIndex="2" GridPane.columnIndex="1">
-                                <Label text="Condición *" labelFor="$cbCondicion" styleClass="campo-label"/>
-                                <ComboBox fx:id="cbCondicion" promptText="Seleccione la condición"
-                                          maxWidth="Infinity"/>
-                            </VBox>
-
-                            <VBox spacing="3" maxWidth="Infinity"
-                                  GridPane.rowIndex="3" GridPane.columnIndex="0">
-                                <Label text="Precio base ($) *" labelFor="$txtPrecio"
-                                       styleClass="campo-label"/>
-                                <TextField fx:id="txtPrecio" promptText="Ej: 45000"
-                                           maxWidth="Infinity"/>
-                            </VBox>
-
-                            <VBox spacing="3" maxWidth="Infinity"
-                                  GridPane.rowIndex="3" GridPane.columnIndex="1">
-                                <Label text="Fecha de ingreso *" labelFor="$dpFechaIngreso"
-                                       styleClass="campo-label"/>
-                                <DatePicker fx:id="dpFechaIngreso" maxWidth="Infinity"/>
-                            </VBox>
-
-                            <VBox spacing="3" maxWidth="Infinity"
-                                  GridPane.rowIndex="4" GridPane.columnIndex="0">
-                                <Label text="Estado *" labelFor="$cbEstado" styleClass="campo-label"/>
-                                <ComboBox fx:id="cbEstado" maxWidth="Infinity"/>
-                            </VBox>
-
-                            <VBox spacing="3" maxWidth="Infinity"
-                                  GridPane.rowIndex="4" GridPane.columnIndex="1">
-                                <Label text="Coleccionista *" labelFor="$cbColeccionista"
-                                       styleClass="campo-label"/>
-                                <ComboBox fx:id="cbColeccionista"
-                                          promptText="Seleccione el coleccionista"
-                                          maxWidth="Infinity"/>
-                            </VBox>
-                        </GridPane>
-
-                        <Label text="Datos del juego" styleClass="subtitulo-pequeno"/>
-
-                        <VBox fx:id="panelPokemon" visible="false" managed="false">
-                            <GridPane hgap="10">
-                                <columnConstraints>
-                                    <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
-                                    <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
-                                </columnConstraints>
-                                <VBox spacing="3" maxWidth="Infinity" GridPane.columnIndex="0">
-                                    <Label text="Tipo Pokémon *" labelFor="$cbTipoPokemon"
-                                           styleClass="campo-label"/>
-                                    <ComboBox fx:id="cbTipoPokemon" promptText="Seleccione el tipo"
-                                              maxWidth="Infinity"/>
-                                </VBox>
-                                <VBox spacing="3" maxWidth="Infinity" GridPane.columnIndex="1">
-                                    <Label text="Etapa *" labelFor="$cbEtapaPokemon"
-                                           styleClass="campo-label"/>
-                                    <ComboBox fx:id="cbEtapaPokemon" promptText="Seleccione la etapa"
-                                              maxWidth="Infinity"/>
-                                </VBox>
-                            </GridPane>
-                        </VBox>
-
-                        <VBox fx:id="panelMagic" visible="false" managed="false">
-                            <GridPane hgap="10">
-                                <columnConstraints>
-                                    <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
-                                    <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
-                                </columnConstraints>
-                                <VBox spacing="3" maxWidth="Infinity" GridPane.columnIndex="0">
-                                    <Label text="Color *" labelFor="$cbColorMagic"
-                                           styleClass="campo-label"/>
-                                    <ComboBox fx:id="cbColorMagic" promptText="Seleccione el color"
-                                              maxWidth="Infinity"/>
-                                </VBox>
-                                <VBox spacing="3" maxWidth="Infinity" GridPane.columnIndex="1">
-                                    <Label text="Tipo de carta *" labelFor="$cbTipoMagic"
-                                           styleClass="campo-label"/>
-                                    <ComboBox fx:id="cbTipoMagic"
-                                              promptText="Seleccione el tipo de carta"
-                                              maxWidth="Infinity"/>
-                                </VBox>
-                            </GridPane>
-                        </VBox>
-
-                        <VBox fx:id="panelMitos" visible="false" managed="false">
-                            <GridPane hgap="10">
-                                <columnConstraints>
-                                    <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
-                                    <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
-                                </columnConstraints>
-                                <VBox spacing="3" maxWidth="Infinity" GridPane.columnIndex="0">
-                                    <Label text="Raza *" labelFor="$cbRazaMitos"
-                                           styleClass="campo-label"/>
-                                    <ComboBox fx:id="cbRazaMitos" promptText="Seleccione la raza"
-                                              maxWidth="Infinity"/>
-                                </VBox>
-                                <VBox spacing="3" maxWidth="Infinity" GridPane.columnIndex="1">
-                                    <Label text="Tipo de carta *" labelFor="$cbTipoMitos"
-                                           styleClass="campo-label"/>
-                                    <ComboBox fx:id="cbTipoMitos"
-                                              promptText="Seleccione el tipo de carta"
-                                              maxWidth="Infinity"/>
-                                </VBox>
-                            </GridPane>
-                        </VBox>
-
-                        <Label text="Vista previa de la etiqueta" styleClass="subtitulo-pequeno"/>
-                        <Label fx:id="lblVistaPrevia" maxWidth="Infinity" wrapText="true"
-                               styleClass="vista-previa"/>
-
-                        <HBox spacing="8">
-                            <Button fx:id="btnRegistrar" text="Registrar" defaultButton="true"
-                                    prefWidth="150" onAction="#onRegistrar"/>
-                            <Button fx:id="btnCancelar" text="Cancelar edición" disable="true"
-                                    onAction="#onCancelar"/>
-                        </HBox>
+                    <VBox spacing="3" maxWidth="Infinity"
+                          GridPane.rowIndex="0" GridPane.columnIndex="0">
+                        <Label text="Juego *" labelFor="$cbJuego" styleClass="campo-label"/>
+                        <ComboBox fx:id="cbJuego" promptText="Seleccione el juego"
+                                  maxWidth="Infinity"/>
                     </VBox>
-                </Tab>
 
-                <Tab text="Nuevo coleccionista">
-                    <VBox spacing="10" styleClass="tab-contenido">
-                        <GridPane hgap="10" vgap="8">
-                            <columnConstraints>
-                                <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
-                                <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
-                            </columnConstraints>
-
-                            <VBox spacing="3" maxWidth="Infinity"
-                                  GridPane.rowIndex="0" GridPane.columnIndex="0">
-                                <Label text="RUT *" labelFor="$txtRut" styleClass="campo-label"/>
-                                <TextField fx:id="txtRut" promptText="12.345.678-9"
-                                           maxWidth="Infinity"/>
-                            </VBox>
-
-                            <VBox spacing="3" maxWidth="Infinity"
-                                  GridPane.rowIndex="0" GridPane.columnIndex="1">
-                                <Label text="Teléfono *" labelFor="$txtTelefono"
-                                       styleClass="campo-label"/>
-                                <TextField fx:id="txtTelefono" promptText="912345678"
-                                           maxWidth="Infinity"/>
-                            </VBox>
-
-                            <VBox spacing="3" maxWidth="Infinity"
-                                  GridPane.rowIndex="1" GridPane.columnIndex="0"
-                                  GridPane.columnSpan="2">
-                                <Label text="Nombre *" labelFor="$txtNombreColeccionista"
-                                       styleClass="campo-label"/>
-                                <TextField fx:id="txtNombreColeccionista"
-                                           promptText="Ej: Camila Rojas" maxWidth="Infinity"/>
-                            </VBox>
-
-                            <VBox spacing="3" maxWidth="Infinity"
-                                  GridPane.rowIndex="2" GridPane.columnIndex="0"
-                                  GridPane.columnSpan="2">
-                                <Label text="Correo" labelFor="$txtCorreo" styleClass="campo-label"/>
-                                <TextField fx:id="txtCorreo" promptText="nombre@correo.cl"
-                                           maxWidth="Infinity"/>
-                            </VBox>
-                        </GridPane>
-
-                        <Label text="Al guardar, el coleccionista quedará seleccionado en la pestaña Registrar carta."
-                               wrapText="true" styleClass="ayuda"/>
-
-                        <HBox spacing="8">
-                            <Button fx:id="btnGuardarColeccionista" text="Guardar coleccionista"
-                                    onAction="#onGuardarColeccionista"/>
-                        </HBox>
+                    <VBox spacing="3" maxWidth="Infinity"
+                          GridPane.rowIndex="0" GridPane.columnIndex="1">
+                        <Label text="Código *" labelFor="$txtCodigo" styleClass="campo-label"/>
+                        <TextField fx:id="txtCodigo" promptText="Ej: PKM-0001"
+                                   maxWidth="Infinity"/>
                     </VBox>
-                </Tab>
-            </TabPane>
+
+                    <VBox spacing="3" maxWidth="Infinity"
+                          GridPane.rowIndex="1" GridPane.columnIndex="0"
+                          GridPane.columnSpan="2">
+                        <Label text="Nombre *" labelFor="$txtNombre" styleClass="campo-label"/>
+                        <TextField fx:id="txtNombre" promptText="Ej: Dragón de Ceniza"
+                                   maxWidth="Infinity"/>
+                    </VBox>
+
+                    <VBox spacing="3" maxWidth="Infinity"
+                          GridPane.rowIndex="2" GridPane.columnIndex="0">
+                        <Label text="Rareza *" labelFor="$cbRareza" styleClass="campo-label"/>
+                        <ComboBox fx:id="cbRareza" promptText="Seleccione la rareza"
+                                  maxWidth="Infinity"/>
+                    </VBox>
+
+                    <VBox spacing="3" maxWidth="Infinity"
+                          GridPane.rowIndex="2" GridPane.columnIndex="1">
+                        <Label text="Condición *" labelFor="$cbCondicion" styleClass="campo-label"/>
+                        <ComboBox fx:id="cbCondicion" promptText="Seleccione la condición"
+                                  maxWidth="Infinity"/>
+                    </VBox>
+
+                    <VBox spacing="3" maxWidth="Infinity"
+                          GridPane.rowIndex="3" GridPane.columnIndex="0">
+                        <Label text="Precio base ($) *" labelFor="$txtPrecio"
+                               styleClass="campo-label"/>
+                        <TextField fx:id="txtPrecio" promptText="Ej: 45000"
+                                   maxWidth="Infinity"/>
+                    </VBox>
+
+                    <VBox spacing="3" maxWidth="Infinity"
+                          GridPane.rowIndex="3" GridPane.columnIndex="1">
+                        <Label text="Fecha de ingreso *" labelFor="$dpFechaIngreso"
+                               styleClass="campo-label"/>
+                        <DatePicker fx:id="dpFechaIngreso" maxWidth="Infinity"/>
+                    </VBox>
+
+                    <VBox spacing="3" maxWidth="Infinity"
+                          GridPane.rowIndex="4" GridPane.columnIndex="0">
+                        <Label text="Estado *" labelFor="$cbEstado" styleClass="campo-label"/>
+                        <ComboBox fx:id="cbEstado" maxWidth="Infinity"/>
+                    </VBox>
+
+                    <VBox spacing="3" maxWidth="Infinity"
+                          GridPane.rowIndex="4" GridPane.columnIndex="1">
+                        <Label text="Coleccionista *" labelFor="$cbColeccionista"
+                               styleClass="campo-label"/>
+                        <ComboBox fx:id="cbColeccionista"
+                                  promptText="Seleccione el coleccionista"
+                                  maxWidth="Infinity"/>
+                    </VBox>
+                </GridPane>
+
+                <Label text="Datos del juego" styleClass="subtitulo-pequeno"/>
+
+                <VBox fx:id="panelPokemon" visible="false" managed="false">
+                    <GridPane hgap="10">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                            <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                        </columnConstraints>
+                        <VBox spacing="3" maxWidth="Infinity" GridPane.columnIndex="0">
+                            <Label text="Tipo Pokémon *" labelFor="$cbTipoPokemon"
+                                   styleClass="campo-label"/>
+                            <ComboBox fx:id="cbTipoPokemon" promptText="Seleccione el tipo"
+                                      maxWidth="Infinity"/>
+                        </VBox>
+                        <VBox spacing="3" maxWidth="Infinity" GridPane.columnIndex="1">
+                            <Label text="Etapa *" labelFor="$cbEtapaPokemon"
+                                   styleClass="campo-label"/>
+                            <ComboBox fx:id="cbEtapaPokemon" promptText="Seleccione la etapa"
+                                      maxWidth="Infinity"/>
+                        </VBox>
+                    </GridPane>
+                </VBox>
+
+                <VBox fx:id="panelMagic" visible="false" managed="false">
+                    <GridPane hgap="10">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                            <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                        </columnConstraints>
+                        <VBox spacing="3" maxWidth="Infinity" GridPane.columnIndex="0">
+                            <Label text="Color *" labelFor="$cbColorMagic"
+                                   styleClass="campo-label"/>
+                            <ComboBox fx:id="cbColorMagic" promptText="Seleccione el color"
+                                      maxWidth="Infinity"/>
+                        </VBox>
+                        <VBox spacing="3" maxWidth="Infinity" GridPane.columnIndex="1">
+                            <Label text="Tipo de carta *" labelFor="$cbTipoMagic"
+                                   styleClass="campo-label"/>
+                            <ComboBox fx:id="cbTipoMagic"
+                                      promptText="Seleccione el tipo de carta"
+                                      maxWidth="Infinity"/>
+                        </VBox>
+                    </GridPane>
+                </VBox>
+
+                <VBox fx:id="panelMitos" visible="false" managed="false">
+                    <GridPane hgap="10">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                            <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                        </columnConstraints>
+                        <VBox spacing="3" maxWidth="Infinity" GridPane.columnIndex="0">
+                            <Label text="Raza *" labelFor="$cbRazaMitos"
+                                   styleClass="campo-label"/>
+                            <ComboBox fx:id="cbRazaMitos" promptText="Seleccione la raza"
+                                      maxWidth="Infinity"/>
+                        </VBox>
+                        <VBox spacing="3" maxWidth="Infinity" GridPane.columnIndex="1">
+                            <Label text="Tipo de carta *" labelFor="$cbTipoMitos"
+                                   styleClass="campo-label"/>
+                            <ComboBox fx:id="cbTipoMitos"
+                                      promptText="Seleccione el tipo de carta"
+                                      maxWidth="Infinity"/>
+                        </VBox>
+                    </GridPane>
+                </VBox>
+
+                <Label text="Vista previa de la etiqueta" styleClass="subtitulo-pequeno"/>
+                <Label fx:id="lblVistaPrevia" maxWidth="Infinity" wrapText="true"
+                       styleClass="vista-previa"/>
+
+                <HBox spacing="8">
+                    <Button fx:id="btnRegistrar" text="Registrar" defaultButton="true"
+                            prefWidth="150" onAction="#onRegistrar"/>
+                    <Button fx:id="btnCancelar" text="Cancelar edición" disable="true"
+                            onAction="#onCancelar"/>
+                </HBox>
+            </VBox>
+
+            <VBox fx:id="formularioColeccionista" spacing="10" maxWidth="Infinity"
+                  visible="false" managed="false">
+                <Label text="Nuevo coleccionista" styleClass="subtitulo"/>
+
+                <GridPane hgap="10" vgap="8">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                        <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                    </columnConstraints>
+
+                    <VBox spacing="3" maxWidth="Infinity"
+                          GridPane.rowIndex="0" GridPane.columnIndex="0">
+                        <Label text="RUT *" labelFor="$txtRut" styleClass="campo-label"/>
+                        <TextField fx:id="txtRut" promptText="12.345.678-9"
+                                   maxWidth="Infinity"/>
+                    </VBox>
+
+                    <VBox spacing="3" maxWidth="Infinity"
+                          GridPane.rowIndex="0" GridPane.columnIndex="1">
+                        <Label text="Teléfono *" labelFor="$txtTelefono"
+                               styleClass="campo-label"/>
+                        <TextField fx:id="txtTelefono" promptText="912345678"
+                                   maxWidth="Infinity"/>
+                    </VBox>
+
+                    <VBox spacing="3" maxWidth="Infinity"
+                          GridPane.rowIndex="1" GridPane.columnIndex="0"
+                          GridPane.columnSpan="2">
+                        <Label text="Nombre *" labelFor="$txtNombreColeccionista"
+                               styleClass="campo-label"/>
+                        <TextField fx:id="txtNombreColeccionista"
+                                   promptText="Ej: Camila Rojas" maxWidth="Infinity"/>
+                    </VBox>
+
+                    <VBox spacing="3" maxWidth="Infinity"
+                          GridPane.rowIndex="2" GridPane.columnIndex="0"
+                          GridPane.columnSpan="2">
+                        <Label text="Correo" labelFor="$txtCorreo" styleClass="campo-label"/>
+                        <TextField fx:id="txtCorreo" promptText="nombre@correo.cl"
+                                   maxWidth="Infinity"/>
+                    </VBox>
+                </GridPane>
+
+                <Label text="Al guardar, el coleccionista quedará seleccionado en el formulario de nueva carta."
+                       wrapText="true" styleClass="ayuda"/>
+
+                <HBox spacing="8">
+                    <Button fx:id="btnGuardarColeccionista" text="Guardar coleccionista"
+                            onAction="#onGuardarColeccionista"/>
+                </HBox>
+            </VBox>
         </VBox>
 
         <!-- Tabla -->
         <VBox spacing="8" HBox.hgrow="ALWAYS">
-            <HBox spacing="10" styleClass="indicadores">
-                <Button fx:id="btnToggleRegistro" text="Agregar carta" onAction="#onToggleRegistro"
+            <HBox spacing="8" styleClass="indicadores">
+                <Button fx:id="btnAgregarCarta" text="Agregar carta"
+                        onAction="#onToggleFormularioCarta"
                         styleClass="toggle-panel"
-                        accessibleText="Mostrar u ocultar el registro de cartas y coleccionistas"/>
+                        accessibleText="Mostrar u ocultar el formulario de nueva carta"/>
+                <Button fx:id="btnAgregarColeccionista" text="Agregar coleccionista"
+                        onAction="#onToggleFormularioColeccionista"
+                        styleClass="toggle-panel"
+                        accessibleText="Mostrar u ocultar el formulario de nuevo coleccionista"/>
                 <Label fx:id="lblCantidadCartas" text="Cartas registradas: 0"
                        styleClass="indicador" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                 <Label fx:id="lblValorTotal" text="Valor total calculado: $0"
