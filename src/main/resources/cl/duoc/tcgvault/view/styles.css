@@ -179,12 +179,6 @@
     -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.08), 12, 0, 0, 3);
 }
 
-.indicador-valor {
-    -fx-background-color: linear-gradient(to right, #1e355c, #274b7a);
-    -fx-border-color: #1e355c;
-    -fx-text-fill: #f4c95d;
-}
-
 /* Tabla */
 .table-view {
     -fx-background-color: #ffffff;
