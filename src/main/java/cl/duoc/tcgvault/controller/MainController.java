@@ -40,14 +40,12 @@ import javafx.stage.Modality;
 
 import java.text.Normalizer;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
 /**
- * Controlador de la ventana principal: formulario, tabla, búsqueda,
- * filtro por juego y área de mensajes.
+ * Controlador de la ventana principal: formulario, tabla, búsqueda
+ * y área de mensajes.
  * Solo accede a los datos a través de las interfaces CartaDAO y ColeccionistaDAO.
  */
 public class MainController {
@@ -80,7 +78,6 @@ public class MainController {
     @FXML private ComboBox<CartaMitos.TipoMitos> cbTipoMitos;
 
     @FXML private TextField txtBuscar;
-    @FXML private ComboBox<String> cbFiltroJuego;
 
     @FXML private TableView<Carta> tabla;
     @FXML private TableColumn<Carta, Integer> colId;
@@ -121,14 +118,6 @@ public class MainController {
         cbRazaMitos.setItems(FXCollections.observableArrayList(CartaMitos.RazaMitos.values()));
         cbTipoMitos.setItems(FXCollections.observableArrayList(CartaMitos.TipoMitos.values()));
 
-        List<String> filtros = new ArrayList<>();
-        filtros.add("Todos");
-        for (Juego juego : Juego.values()) {
-            filtros.add(juego.getNombre());
-        }
-        cbFiltroJuego.setItems(FXCollections.observableArrayList(filtros));
-        cbFiltroJuego.setValue("Todos");
-
         colId.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().getId()));
         colJuego.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipo()));
         colCodigo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCodigo()));
@@ -151,7 +140,6 @@ public class MainController {
             actualizarPanelesJuego();
         });
         txtBuscar.textProperty().addListener((obs, anterior, actual) -> actualizarFiltro());
-        cbFiltroJuego.valueProperty().addListener((obs, anterior, actual) -> actualizarFiltro());
 
         cbTipoPokemon.valueProperty().addListener((obs, anterior, actual) -> actualizarVistaPrevia());
         cbEtapaPokemon.valueProperty().addListener((obs, anterior, actual) -> actualizarVistaPrevia());
@@ -159,16 +147,6 @@ public class MainController {
         cbTipoMagic.valueProperty().addListener((obs, anterior, actual) -> actualizarVistaPrevia());
         cbRazaMitos.valueProperty().addListener((obs, anterior, actual) -> actualizarVistaPrevia());
         cbTipoMitos.valueProperty().addListener((obs, anterior, actual) -> actualizarVistaPrevia());
-
-        tabla.getSelectionModel().selectedItemProperty().addListener((obs, anterior, actual) -> {
-            boolean vendida = actual != null && actual.getEstado() == EstadoCarta.VENDIDA;
-            btnEditar.setDisable(vendida);
-            btnEliminar.setDisable(vendida);
-            if (vendida) {
-                mostrarInfo("La carta " + actual.getCodigo()
-                        + " está vendida: no se puede editar ni eliminar.");
-            }
-        });
 
         limpiarFormulario();
         cargarColeccionistas();
@@ -184,9 +162,6 @@ public class MainController {
             carta = crearCartaDesdeFormulario();
             if (cartaEnEdicion == null && carta.getEstado() != EstadoCarta.RECIBIDA) {
                 throw new IllegalArgumentException("Una carta nueva debe quedar en estado Recibida.");
-            }
-            if (cartaEnEdicion != null) {
-                validarTransicion(cartaEnEdicion, carta);
             }
             int idExcluir = cartaEnEdicion == null ? 0 : cartaEnEdicion.getId();
             if (cartaDAO.existeCodigo(carta.getCodigo(), idExcluir)) {
@@ -226,10 +201,6 @@ public class MainController {
             mostrarError("Selecciona una carta de la tabla para editar.");
             return;
         }
-        if (seleccionada.getEstado() == EstadoCarta.VENDIDA) {
-            mostrarError("Una carta vendida no se puede modificar.");
-            return;
-        }
 
         cartaEnEdicion = seleccionada;
         cargandoFormulario = true;
@@ -246,12 +217,7 @@ public class MainController {
             cbColeccionista.setValue(null);
             seleccionarColeccionista(seleccionada.getColeccionista().getId());
 
-            List<EstadoCarta> estados = new ArrayList<>();
-            estados.add(seleccionada.getEstado());
-            if (seleccionada.getEstado().siguiente() != null) {
-                estados.add(seleccionada.getEstado().siguiente());
-            }
-            cbEstado.setItems(FXCollections.observableArrayList(estados));
+            cbEstado.setItems(FXCollections.observableArrayList(EstadoCarta.values()));
             cbEstado.setValue(seleccionada.getEstado());
             cbEstado.setDisable(false);
 
@@ -288,10 +254,6 @@ public class MainController {
         Carta seleccionada = tabla.getSelectionModel().getSelectedItem();
         if (seleccionada == null) {
             mostrarError("Selecciona una carta de la tabla para eliminar.");
-            return;
-        }
-        if (seleccionada.getEstado() == EstadoCarta.VENDIDA) {
-            mostrarError("Una carta vendida no se puede eliminar.");
             return;
         }
 
@@ -409,22 +371,6 @@ public class MainController {
         };
     }
 
-    /**
-     * Aplica la regla R1: una carta solo puede mantenerse en su estado actual
-     * o avanzar al siguiente. Una carta vendida no se modifica.
-     */
-    private void validarTransicion(Carta anterior, Carta nueva) {
-        if (anterior.getEstado() == EstadoCarta.VENDIDA) {
-            throw new IllegalArgumentException("Una carta vendida no se puede modificar.");
-        }
-        EstadoCarta siguiente = anterior.getEstado().siguiente();
-        if (nueva.getEstado() != anterior.getEstado()
-                && (siguiente == null || nueva.getEstado() != siguiente)) {
-            throw new IllegalArgumentException("La carta solo puede avanzar al estado "
-                    + (siguiente == null ? "final" : siguiente.getTexto()) + ".");
-        }
-    }
-
     private int leerPrecio(String texto) {
         try {
             String limpio = texto == null ? "" : texto.trim()
@@ -471,19 +417,12 @@ public class MainController {
 
     private void actualizarFiltro() {
         String texto = normalizar(txtBuscar.getText());
-        String juegoSeleccionado = cbFiltroJuego.getValue();
 
-        filtradas.setPredicate(carta -> {
-            boolean coincideTexto = texto.isEmpty()
-                    || normalizar(carta.getCodigo()).contains(texto)
-                    || normalizar(carta.getNombre()).contains(texto)
-                    || normalizar(carta.getColeccionista().getNombre()).contains(texto)
-                    || normalizar(carta.getColeccionista().getRut()).contains(texto);
-            boolean coincideJuego = juegoSeleccionado == null
-                    || "Todos".equals(juegoSeleccionado)
-                    || carta.getTipo().equals(juegoSeleccionado);
-            return coincideTexto && coincideJuego;
-        });
+        filtradas.setPredicate(carta -> texto.isEmpty()
+                || normalizar(carta.getCodigo()).contains(texto)
+                || normalizar(carta.getNombre()).contains(texto)
+                || normalizar(carta.getColeccionista().getNombre()).contains(texto)
+                || normalizar(carta.getColeccionista().getRut()).contains(texto));
     }
 
     /**

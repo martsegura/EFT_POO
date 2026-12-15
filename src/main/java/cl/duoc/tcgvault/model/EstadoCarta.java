@@ -2,7 +2,7 @@ package cl.duoc.tcgvault.model;
 
 /**
  * Estados por los que pasa una carta, en orden.
- * La regla R1 solo permite avanzar al estado siguiente.
+ * Una carta nueva siempre se registra en el primer estado.
  */
 public enum EstadoCarta {
 
@@ -18,17 +18,6 @@ public enum EstadoCarta {
 
     public String getTexto() {
         return texto;
-    }
-
-    /**
-     * @return el estado que sigue en la secuencia, o null si ya es el último.
-     */
-    public EstadoCarta siguiente() {
-        return switch (this) {
-            case RECIBIDA -> EN_VITRINA;
-            case EN_VITRINA -> VENDIDA;
-            case VENDIDA -> null;
-        };
     }
 
     @Override

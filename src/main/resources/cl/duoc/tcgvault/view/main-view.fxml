@@ -143,11 +143,8 @@
 
         <!-- Tabla -->
         <VBox spacing="8" HBox.hgrow="ALWAYS">
-            <HBox spacing="8">
-                <TextField fx:id="txtBuscar" HBox.hgrow="ALWAYS"
-                           promptText="Buscar por código, nombre, RUT o coleccionista"/>
-                <ComboBox fx:id="cbFiltroJuego" prefWidth="190"/>
-            </HBox>
+            <TextField fx:id="txtBuscar" maxWidth="Infinity"
+                       promptText="Buscar por código, nombre, RUT o coleccionista"/>
 
             <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
                 <columns>
