@@ -13,6 +13,7 @@ import cl.duoc.tcgvault.model.Coleccionista;
 import cl.duoc.tcgvault.model.Condicion;
 import cl.duoc.tcgvault.model.EstadoCarta;
 import cl.duoc.tcgvault.model.Juego;
+import cl.duoc.tcgvault.model.LimiteColeccionistaException;
 import cl.duoc.tcgvault.model.Rareza;
 
 import javafx.beans.property.SimpleObjectProperty;
@@ -189,6 +190,8 @@ public class MainController {
                 limpiarFormulario();
                 mostrarExito("Carta " + carta.getCodigo() + " actualizada correctamente.");
             }
+        } catch (LimiteColeccionistaException e) {
+            mostrarError(e.getMessage());
         } catch (PersistenciaException e) {
             mostrarError(e.getMessage());
         }

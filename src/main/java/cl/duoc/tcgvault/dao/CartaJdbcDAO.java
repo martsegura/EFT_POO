@@ -11,6 +11,7 @@ import cl.duoc.tcgvault.model.EnumUtil;
 import cl.duoc.tcgvault.model.EstadoCarta;
 import cl.duoc.tcgvault.model.Juego;
 import cl.duoc.tcgvault.model.Rareza;
+import cl.duoc.tcgvault.model.ReglaLimiteColeccionista;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -76,6 +77,12 @@ public class CartaJdbcDAO implements CartaDAO {
     private static final String SQL_EXISTE_CODIGO =
             "SELECT 1 FROM carta WHERE codigo = ? AND id <> ? LIMIT 1";
 
+    private static final String SQL_BLOQUEAR_COLECCIONISTA =
+            "SELECT nombre FROM coleccionista WHERE id = ? FOR UPDATE";
+
+    private static final String SQL_CONTAR_CARTAS =
+            "SELECT COUNT(*) FROM carta WHERE coleccionista_id = ? AND id <> ?";
+
     @Override
     public List<Carta> obtenerTodas() throws PersistenciaException {
         List<Carta> cartas = new ArrayList<>();
@@ -97,6 +104,7 @@ public class CartaJdbcDAO implements CartaDAO {
         try (Connection con = ConexionBD.getConnection()) {
             con.setAutoCommit(false);
             try {
+                validarLimiteColeccionista(con, carta.getColeccionista().getId(), 0);
                 int id = insertarDatosComunes(con, carta);
                 insertarDetalle(con, id, carta);
                 con.commit();
@@ -116,6 +124,7 @@ public class CartaJdbcDAO implements CartaDAO {
         try (Connection con = ConexionBD.getConnection()) {
             con.setAutoCommit(false);
             try {
+                validarLimiteColeccionista(con, carta.getColeccionista().getId(), carta.getId());
                 if (actualizarDatosComunes(con, carta) == 0) {
                     throw new SQLException("La carta indicada no existe.");
                 }
@@ -159,6 +168,37 @@ public class CartaJdbcDAO implements CartaDAO {
     }
 
     // ------------------------------------------------------- escritura
+
+    /**
+     * Aplica R2 dentro de la transacción de escritura. Bloquea la fila del
+     * coleccionista para que dos altas simultáneas no puedan superar el límite
+     * y cuenta las cartas que ya tiene, excluyendo la carta editada.
+     */
+    private void validarLimiteColeccionista(Connection con, int coleccionistaId, int idExcluir)
+            throws SQLException {
+        String nombre;
+        try (PreparedStatement ps = con.prepareStatement(SQL_BLOQUEAR_COLECCIONISTA)) {
+            ps.setInt(1, coleccionistaId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    throw new SQLException("El coleccionista seleccionado ya no existe.");
+                }
+                nombre = rs.getString("nombre");
+            }
+        }
+
+        int cartasActuales;
+        try (PreparedStatement ps = con.prepareStatement(SQL_CONTAR_CARTAS)) {
+            ps.setInt(1, coleccionistaId);
+            ps.setInt(2, idExcluir);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                cartasActuales = rs.getInt(1);
+            }
+        }
+
+        ReglaLimiteColeccionista.validar(cartasActuales, nombre);
+    }
 
     private int insertarDatosComunes(Connection con, Carta carta) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(SQL_INSERTAR_CARTA,
