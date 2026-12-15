@@ -22,21 +22,17 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.geometry.Insets;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
-import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 
@@ -67,6 +63,12 @@ public class MainController {
     @FXML private ComboBox<EstadoCarta> cbEstado;
     @FXML private ComboBox<Coleccionista> cbColeccionista;
 
+    @FXML private TabPane tabsRegistro;
+    @FXML private TextField txtRut;
+    @FXML private TextField txtTelefono;
+    @FXML private TextField txtNombreColeccionista;
+    @FXML private TextField txtCorreo;
+
     @FXML private VBox panelPokemon;
     @FXML private ComboBox<CartaPokemon.TipoPokemon> cbTipoPokemon;
     @FXML private ComboBox<CartaPokemon.EtapaPokemon> cbEtapaPokemon;
@@ -94,6 +96,7 @@ public class MainController {
     @FXML private TableColumn<Carta, String> colDetalle;
 
     @FXML private Button btnRegistrar;
+    @FXML private Button btnGuardarColeccionista;
     @FXML private Button btnCancelar;
     @FXML private Button btnEditar;
     @FXML private Button btnEliminar;
@@ -289,63 +292,31 @@ public class MainController {
     }
 
     @FXML
-    private void onNuevoColeccionista() {
-        Dialog<Coleccionista> dialogo = new Dialog<>();
-        dialogo.initOwner(tabla.getScene().getWindow());
-        dialogo.initModality(Modality.APPLICATION_MODAL);
-        dialogo.setTitle("Nuevo coleccionista");
-        dialogo.setHeaderText("Registra los datos del coleccionista");
-
-        ButtonType btGuardar = new ButtonType("Guardar", ButtonBar.ButtonData.OK_DONE);
-        dialogo.getDialogPane().getButtonTypes().addAll(btGuardar, ButtonType.CANCEL);
-
-        TextField rut = new TextField();
-        rut.setPromptText("12.345.678-9");
-        TextField nombre = new TextField();
-        TextField telefono = new TextField();
-        telefono.setPromptText("912345678");
-        TextField correo = new TextField();
-        correo.setPromptText("nombre@correo.cl");
-
-        GridPane grid = new GridPane();
-        grid.setHgap(10);
-        grid.setVgap(8);
-        grid.setPadding(new Insets(12));
-        grid.add(new Label("RUT"), 0, 0);
-        grid.add(rut, 1, 0);
-        grid.add(new Label("Nombre"), 0, 1);
-        grid.add(nombre, 1, 1);
-        grid.add(new Label("Teléfono"), 0, 2);
-        grid.add(telefono, 1, 2);
-        grid.add(new Label("Correo"), 0, 3);
-        grid.add(correo, 1, 3);
-        dialogo.getDialogPane().setContent(grid);
-
-        Coleccionista[] creado = new Coleccionista[1];
-        Button guardar = (Button) dialogo.getDialogPane().lookupButton(btGuardar);
-        guardar.addEventFilter(ActionEvent.ACTION, evento -> {
-            try {
-                Coleccionista nuevo = new Coleccionista(rut.getText(), nombre.getText(),
-                        telefono.getText(), correo.getText());
-                if (coleccionistaDAO.existeRut(nuevo.getRut())) {
-                    throw new IllegalArgumentException("El RUT " + nuevo.getRut()
-                            + " ya está registrado.");
-                }
-                coleccionistaDAO.insertar(nuevo);
-                creado[0] = nuevo;
-            } catch (IllegalArgumentException | PersistenciaException e) {
-                mostrarAlerta(e.getMessage());
-                evento.consume();
+    private void onGuardarColeccionista() {
+        try {
+            Coleccionista nuevo = new Coleccionista(txtRut.getText(),
+                    txtNombreColeccionista.getText(), txtTelefono.getText(), txtCorreo.getText());
+            if (coleccionistaDAO.existeRut(nuevo.getRut())) {
+                throw new IllegalArgumentException("El RUT " + nuevo.getRut()
+                        + " ya está registrado.");
             }
-        });
-
-        dialogo.setResultConverter(boton -> boton == btGuardar ? creado[0] : null);
-        Optional<Coleccionista> resultado = dialogo.showAndWait();
-        resultado.ifPresent(nuevo -> {
+            coleccionistaDAO.insertar(nuevo);
             cbColeccionista.getItems().add(nuevo);
             cbColeccionista.setValue(nuevo);
-            mostrarExito("Coleccionista " + nuevo.getNombre() + " registrado correctamente.");
-        });
+            limpiarFormularioColeccionista();
+            tabsRegistro.getSelectionModel().select(0);
+            mostrarExito("Coleccionista " + nuevo.getNombre()
+                    + " registrado correctamente y seleccionado para la carta.");
+        } catch (IllegalArgumentException | PersistenciaException e) {
+            mostrarError(e.getMessage());
+        }
+    }
+
+    private void limpiarFormularioColeccionista() {
+        txtRut.clear();
+        txtNombreColeccionista.clear();
+        txtTelefono.clear();
+        txtCorreo.clear();
     }
 
     // ---------------------------------------------------------------- apoyo
@@ -515,17 +486,6 @@ public class MainController {
 
     private String formatearPrecio(long precio) {
         return String.format(LOCALE_CL, "$%,d", precio);
-    }
-
-    private void mostrarAlerta(String mensaje) {
-        Alert alerta = new Alert(Alert.AlertType.WARNING);
-        alerta.setTitle("Datos del coleccionista");
-        alerta.setHeaderText(null);
-        alerta.setContentText(mensaje);
-        if (tabla.getScene() != null) {
-            alerta.initOwner(tabla.getScene().getWindow());
-        }
-        alerta.showAndWait();
     }
 
     private void mostrarExito(String mensaje) {
