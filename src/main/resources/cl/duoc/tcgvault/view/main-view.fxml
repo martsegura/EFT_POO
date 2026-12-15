@@ -29,7 +29,8 @@
         <VBox fx:id="panelRegistro" spacing="10" prefWidth="480" minWidth="480"
               styleClass="card-panel" visible="false" managed="false">
 
-            <VBox fx:id="formularioCarta" spacing="8" maxWidth="Infinity">
+            <VBox fx:id="formularioCarta" spacing="8" maxWidth="Infinity"
+                  visible="false" managed="false">
                 <HBox spacing="8" alignment="CENTER_LEFT">
                     <Label text="Nueva carta" styleClass="subtitulo"/>
                     <Region HBox.hgrow="ALWAYS"/>
