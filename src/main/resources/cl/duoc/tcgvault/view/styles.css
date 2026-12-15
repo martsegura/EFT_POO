@@ -22,6 +22,12 @@
     -fx-text-fill: #5a6b80;
 }
 
+.campo-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #33475f;
+}
+
 .card-panel {
     -fx-background-color: #ffffff;
     -fx-border-color: #c9d4e3;
