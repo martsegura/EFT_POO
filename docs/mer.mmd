@@ -1,0 +1,44 @@
+erDiagram
+    COLECCIONISTA ||--o{ CARTA : "posee"
+    CARTA ||--o| CARTA_POKEMON : "se detalla si PKM"
+    CARTA ||--o| CARTA_MAGIC : "se detalla si MTG"
+    CARTA ||--o| CARTA_MITOS : "se detalla si MYL"
+
+    COLECCIONISTA {
+        INT id PK
+        VARCHAR rut UK
+        VARCHAR nombre
+        VARCHAR telefono
+        VARCHAR correo "opcional"
+    }
+
+    CARTA {
+        INT id PK
+        VARCHAR codigo UK
+        VARCHAR nombre
+        VARCHAR juego "PKM, MTG o MYL"
+        VARCHAR rareza
+        VARCHAR condicion
+        INT precio_base
+        DATE fecha_ingreso
+        VARCHAR estado "RECIBIDA, EN_VITRINA o VENDIDA"
+        INT coleccionista_id FK
+    }
+
+    CARTA_POKEMON {
+        INT carta_id PK, FK
+        VARCHAR tipo_pokemon
+        VARCHAR etapa_pokemon
+    }
+
+    CARTA_MAGIC {
+        INT carta_id PK, FK
+        VARCHAR color_magic
+        VARCHAR tipo_magic
+    }
+
+    CARTA_MITOS {
+        INT carta_id PK, FK
+        VARCHAR raza_mitos
+        VARCHAR tipo_mitos
+    }
