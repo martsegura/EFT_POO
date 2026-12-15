@@ -13,13 +13,13 @@
 \setlength{\parindent}{1.2em}
 \renewcommand{\arraystretch}{1.15}
 
-% ---------- Tablas y figuras ----------
+% ---------- Tablas, figuras y listas ----------
 \usepackage{booktabs,tabularx,longtable,array}
 \usepackage{graphicx}
 \usepackage{rotating}
 \usepackage[font=small,labelfont=bf,textfont=small,skip=6pt]{caption}
+\graphicspath{{docs/}}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
-\newcolumntype{R}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 
 % ---------- Encabezados ----------
@@ -71,13 +71,15 @@
 \vspace{0.3cm}
 {\normalsize\scshape Escuela de Informática y Telecomunicaciones\par}
 
-\vspace{3.5cm}
+\vspace{3.0cm}
 
 {\Huge\bfseries TCG Vault\par}
 \vspace{0.6cm}
 {\Large Sistema de gestión de cartas coleccionables\par}
 \vspace{0.5cm}
 {\large Caso de negocio y planificación del proyecto\par}
+\vspace{0.3cm}
+{\large Versión corregida\par}
 
 \vfill
 
@@ -89,9 +91,11 @@
 \textbf{Docente} & José Luis Greau Arias \\
 \textbf{Sección} & 004D \\
 \textbf{Fecha} & Diciembre de 2026 \\
+\textbf{Variante sorteada} & R2 e I4 \\
+\textbf{Límite R2} & 3 cartas por coleccionista \\
 \end{tabular}
 
-\vspace{1.2cm}
+\vspace{1.0cm}
 {\normalsize Valparaíso, Chile\par}
 \end{titlepage}
 
@@ -110,14 +114,16 @@
 \section*{Resumen ejecutivo}
 \addcontentsline{toc}{section}{Resumen ejecutivo}
 
-TCG Vault es una tienda de cartas coleccionables que recibe ejemplares en consignación y los comercializa en cuatro juegos: Pokémon, Magic: The Gathering, Mitos y Leyendas y One Piece. Hoy el registro se lleva en planillas y cuadernos, lo que dificulta separar las cartas por juego, mantener un identificador único y calcular un precio de venta que guarde relación con el tipo de carta y con su estado.
+TCG Vault es una tienda de cartas coleccionables que recibe ejemplares en consignación y los comercializa en tres juegos: Pokémon, Magic: The Gathering y Mitos y Leyendas. Hoy el registro se lleva en planillas y cuadernos, lo que dificulta separar las cartas por juego, mantener un identificador único y calcular un precio de venta que guarde relación con el tipo de carta y con su estado.
 
-Este informe describe el caso de negocio y la planificación de una aplicación de escritorio desarrollada en JavaFX, con persistencia en MySQL, destinada a registrar cartas, vincularlas a un coleccionista, controlar su estado y obtener un precio de venta sugerido. El modelo de datos se limita a dos tablas, coleccionista y carta, con el fin de mantener el alcance acotado y de facilitar la defensa del caso. La planificación contempla ocho jornadas de trabajo, pruebas funcionales y una presentación final.
+Este informe describe el caso de negocio y la planificación de una aplicación de escritorio desarrollada en JavaFX, con persistencia en MySQL, destinada a registrar cartas, vincularlas a un coleccionista, controlar su estado y obtener un precio de venta sugerido. El caso se acota a tres juegos para poder desarrollarlo, probarlo y defenderlo dentro del plazo de la evaluación.
 
-La propuesta cubre las condiciones C1 a C8 de la Evaluación Final Transversal: clase abstracta y herencia, cálculo polimórfico, interfaz común, relación uno a muchos, identificador con formato, estados ordenados, validaciones y datos ficticios. Se privilegia una aplicación pequeña y defendible por sobre un sistema más ambicioso que no alcance a completarse.
+La propuesta cubre las condiciones C1 a C8: clase abstracta y herencia, cálculo polimórfico, interfaz común, relación uno a muchos, identificador con formato, estados ordenados, validaciones y datos ficticios. La variante sorteada es R2 (límite de 3 cartas por coleccionista) e I4 (indicadores permanentes de cantidad y suma del precio calculado). No se implementan R1, R3, R4, I1, I2 ni I3.
+
+El modelo de datos fue corregido: ya no se limita artificialmente a dos tablas. Se compone de cinco tablas normalizadas hasta tercera forma normal (3FN): \texttt{coleccionista}, \texttt{carta}, \texttt{carta\_pokemon}, \texttt{carta\_magic} y \texttt{carta\_mitos}. La tabla \texttt{carta} contiene solo los datos comunes y cada juego tiene su propia tabla de detalle. El MER se presenta en la sección 4.
 
 \vspace{0.6em}
-\noindent\textit{Palabras clave:} JavaFX; MySQL; programación orientada a objetos; cartas coleccionables; consignación.
+\noindent\textit{Palabras clave:} JavaFX; MySQL; programación orientada a objetos; normalización; cartas coleccionables; consignación.
 
 % ============================================================
 \section{Introducción}
@@ -130,21 +136,25 @@ TCG Vault atiende a coleccionistas que dejan sus cartas en consignación. El pro
 
 \subsection{Objetivo general}
 
-Diseñar y planificar una aplicación de escritorio en JavaFX que permita gestionar cartas coleccionables de cuatro juegos distintos, asociarlas a un coleccionista y calcular un precio de venta sugerido según las reglas de cada tipo, utilizando una base de datos MySQL con solo dos tablas.
+Diseñar y construir una aplicación de escritorio en JavaFX que permita gestionar cartas coleccionables de Pokémon, Magic y Mitos y Leyendas, asociarlas a un coleccionista y calcular un precio de venta sugerido según las reglas de cada tipo, utilizando una base de datos MySQL normalizada y el patrón DAO.
 
 \subsection{Objetivos específicos}
 
 \begin{itemize}
-  \item Modelar una clase abstracta \texttt{Carta} y cuatro subclases que representen los juegos Pokémon, Magic, Mitos y Leyendas y One Piece.
-  \item Implementar una interfaz común para generar una etiqueta descriptiva y utilizarla en la vista principal.
+  \item Modelar una clase abstracta \texttt{Carta} y tres subclases: \texttt{CartaPokemon}, \texttt{CartaMagic} y \texttt{CartaMitos}.
+  \item Implementar la interfaz común \texttt{Etiquetable} para generar una etiqueta descriptiva y utilizarla en la vista principal.
   \item Registrar, editar, buscar y eliminar cartas, con validaciones de formato, rango y listas cerradas.
   \item Persistir la información en MySQL mediante el patrón DAO, sin archivos de texto ni JSON.
-  \item Aplicar una regla de negocio y un requisito de interfaz sorteados, manteniendo el alcance en dos tablas.
+  \item Diseñar el esquema sin límite de tablas, normalizado hasta 3FN, y documentar su MER.
+  \item Implementar la regla R2 con un límite de 3 cartas por coleccionista y el requisito I4 con indicadores permanentes.
+  \item Mantener fuera del alcance las variantes no sorteadas y el filtro por juego.
 \end{itemize}
 
 \subsection{Justificación}
 
-El caso permite aplicar los contenidos de las tres experiencias del módulo en un dominio acotado. La herencia se justifica porque las cartas comparten datos comunes y, al mismo tiempo, cada juego tiene atributos que le son propios. El polimorfismo aparece al calcular el precio de venta con una regla distinta por juego. La interfaz \texttt{Etiquetable} responde a una necesidad transversal de la tienda: mostrar un resumen legible de cada carta en la tabla. La base de datos de dos tablas mantiene la persistencia simple y deja el esfuerzo principal en la calidad del modelo y de la interfaz.
+El caso permite aplicar los contenidos de las tres experiencias del módulo en un dominio acotado. La herencia se justifica porque las cartas comparten datos comunes y, al mismo tiempo, cada juego tiene atributos que le son propios. El polimorfismo aparece al calcular el precio de venta con una regla distinta por juego. La interfaz \texttt{Etiquetable} responde a una necesidad transversal de la tienda: mostrar un resumen legible de cada carta en la tabla.
+
+El esquema de cinco tablas reemplaza la tabla única con columnas nulas. Cada dato específico de un juego queda en una tabla cuya clave es también clave foránea de \texttt{carta}, lo que elimina la mezcla de atributos de tipos distintos y facilita agregar un juego futuro sin modificar las columnas de \texttt{carta}.
 
 Desde el punto de vista académico, el caso es original, utiliza datos ficticios y no depende de servicios externos. Desde el punto de vista práctico, resuelve un problema de orden y trazabilidad en una tienda pequeña, sin pretender convertirse en un sistema comercial completo.
 
@@ -159,22 +169,24 @@ La tienda no necesita un sistema de facturación ni una tienda en línea. Su nec
 
 \subsection{Solución propuesta}
 
-La aplicación de escritorio permitirá registrar una carta desde un formulario, seleccionar su juego y completar solo los datos propios de ese juego. Cada carta quedará asociada a un coleccionista existente o a uno nuevo que se registre en el mismo momento. La vista principal mostrará la colección completa en una tabla con el código, el juego, el coleccionista, el estado y el precio calculado. Sobre esa tabla se podrá buscar por código o por datos del coleccionista, filtrar por juego y editar o eliminar el registro seleccionado.
+La aplicación de escritorio permitirá registrar una carta desde un formulario, seleccionar su juego y completar solo los datos propios de ese juego. Cada carta quedará asociada a un coleccionista existente o a uno nuevo que se registre en el mismo momento. La vista principal mostrará la colección completa en una tabla con el código, el juego, el coleccionista, el estado, el precio calculado y la etiqueta descriptiva. Sobre esa tabla se podrá buscar por código, nombre o datos del coleccionista, editar o eliminar el registro seleccionado.
 
-El precio de venta sugerido se obtendrá a partir del precio base acordado con el coleccionista y de una regla distinta por juego. El cálculo se actualizará cada vez que se consulte la carta, de modo que la tabla siempre muestre el valor vigente. El estado permitirá saber si la carta está recibida, en vitrina o vendida, y la regla de avance impedirá retroceder una vez que se haya definido la variante.
+El precio de venta sugerido se obtendrá a partir del precio base acordado con el coleccionista y de una regla distinta por juego. El cálculo se actualizará cada vez que se consulte la carta, de modo que la tabla siempre muestre el valor vigente. El estado permitirá saber si la carta está recibida, en vitrina o vendida; una carta nueva siempre parte en Recibida.
+
+La vista principal mostrará de forma permanente dos indicadores (I4): la cantidad de cartas registradas y la suma de su precio calculado. Además, la aplicación aplicará R2: un coleccionista no podrá superar las 3 cartas registradas.
 
 \subsection{Alcance y límites}
 
-El proyecto se concentra en el registro y la organización de cartas. Incluye la gestión de coleccionistas, el cálculo del precio sugerido, la búsqueda, el filtro por juego, la edición y la eliminación con confirmación. La persistencia se resuelve con MySQL y el acceso a datos se separa de la interfaz mediante DAO.
+El proyecto se concentra en el registro y la organización de cartas. Incluye la gestión de coleccionistas, el cálculo del precio sugerido, la búsqueda, la edición, la eliminación con confirmación, el límite R2 y los indicadores I4. La persistencia se resuelve con MySQL y el acceso a datos se separa de la interfaz mediante DAO.
 
-Quedan fuera del alcance la venta con medios de pago, la emisión de boletas, la impresión de etiquetas, la carga de imágenes, el reconocimiento automático de cartas, la integración con APIs de precios y la administración de múltiples sucursales. Tampoco se contempla una tabla adicional para tipos o ventas: el modelo se mantiene en dos tablas para respetar la decisión de diseño y el plazo de la evaluación.
+Quedan fuera del alcance la venta con medios de pago, la emisión de boletas, la impresión de etiquetas, la carga de imágenes, el reconocimiento automático de cartas, la integración con APIs de precios y la administración de múltiples sucursales. Tampoco se implementan las variantes no sorteadas: R1 (avance obligatorio de estado), R3 (capacidad por juego), R4 (descuento por cantidad), I1 (tema), I2 (colores por estado) e I3 (filtro por juego). El filtro por juego se retiró de la interfaz para no ampliar el alcance.
 
 Los datos de la demostración serán ficticios. No se emplearán nombres, RUT ni direcciones de personas reales, y no se consultarán servicios externos para obtener precios o imágenes.
 
 % ============================================================
 \section{Ficha de propuesta}
 
-La ficha siguiente resume las decisiones que permiten verificar las condiciones C1 a C8.
+La ficha siguiente resume las decisiones que permiten verificar las condiciones C1 a C8 y las variantes sorteadas.
 
 \begin{table}[htbp]
 \centering
@@ -186,12 +198,19 @@ Campo & Definición \\
 \midrule
 Nombre del negocio & TCG Vault \\
 Rubro & Tienda de cartas coleccionables en consignación \\
-Juegos atendidos & Pokémon, Magic: The Gathering, Mitos y Leyendas y One Piece \\
+Juegos atendidos & Pokémon, Magic: The Gathering y Mitos y Leyendas \\
 Elemento principal & Carta coleccionable \\
+Tipos del elemento principal & Carta Pokémon, Carta Magic y Carta Mitos y Leyendas \\
 Entidad relacionada & Coleccionista \\
 Valor calculado & Precio de venta sugerido \\
-Alcance & Registro, organización, estado y cálculo del precio \\
-Persistencia & MySQL, dos tablas, acceso mediante DAO \\
+Comportamiento común & \texttt{Etiquetable.generarEtiqueta()} \\
+Identificador único & Prefijo de juego, guion y cuatro dígitos \\
+Estados, en orden & Recibida, En vitrina, Vendida \\
+Variante sorteada & \textbf{R2 e I4} \\
+Límite R2 & \textbf{3 cartas por coleccionista} \\
+Indicadores I4 & Cantidad de cartas registradas y suma de su precio calculado \\
+Variantes excluidas & R1, R3, R4, I1, I2 e I3 \\
+Persistencia & MySQL, cinco tablas normalizadas a 3FN, acceso mediante DAO \\
 Interfaz & JavaFX con FXML y hoja de estilos propia \\
 Datos & Ficticios, sin servicios externos \\
 \bottomrule
@@ -200,7 +219,7 @@ Datos & Ficticios, sin servicios externos \\
 
 \subsection{Elemento principal y tipos (C1)}
 
-El elemento principal es la carta coleccionable. Los cuatro tipos comparten código, nombre, juego, rareza, condición, precio base, fecha de ingreso, estado y coleccionista. Cada juego agrega dos datos propios, que se almacenan en columnas separadas y quedan vacíos cuando no corresponden al tipo seleccionado.
+El elemento principal es la carta coleccionable. Los tres tipos comparten código, nombre, juego, rareza, condición, precio base, fecha de ingreso, estado y coleccionista. Cada juego agrega dos datos propios, que se almacenan en su propia tabla de detalle y no como columnas opcionales de \texttt{carta}.
 
 \begin{table}[htbp]
 \centering
@@ -213,7 +232,6 @@ Tipo & Datos propios & Valores permitidos \\
 Carta Pokémon & Tipo Pokémon y etapa & Fuego, Agua, Planta, Eléctrico, Psíquico, Lucha, Oscuro, Metal, Dragón o Incoloro; Básica o Evolución \\
 Carta Magic & Color y tipo de carta & Blanco, Azul, Negro, Rojo, Verde o Incoloro; Criatura, Instantáneo, Conjuro, Encantamiento, Artefacto o Tierra \\
 Carta Mitos y Leyendas & Raza y tipo de carta & Humano, Elfo, Orco, Dragón, Bestia u Otro; Aliado, Tótem, Talismán o Arma \\
-Carta One Piece & Color y tipo de carta & Rojo, Azul, Verde, Morado, Negro o Amarillo; Líder, Personaje, Evento o Escenario \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -233,59 +251,82 @@ Tipo & Regla de cálculo \\
 Pokémon & Precio base $\times$ 1,35. Si la rareza es Ultra rara o Secreta, se suma 10~\% del precio base. \\
 Magic & Precio base $\times$ 1,30. Si el tipo de carta es Criatura, se suman \$3.000. \\
 Mitos y Leyendas & Precio base $\times$ 1,25. Si la raza es Dragón, se suman \$2.000. \\
-One Piece & Precio base $\times$ 1,40. Si el tipo de carta es Líder, se suman \$4.000. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subsection{Comportamiento común (C3)}
 
-Los cuatro tipos implementan la interfaz \texttt{Etiquetable}, cuyo método \texttt{generarEtiqueta()} devuelve un resumen breve de la carta. La etiqueta combina el juego con los datos propios del tipo; por ejemplo, «Pokémon · Fuego · Evolución» o «Magic · Azul · Criatura». La vista principal utiliza ese texto en la columna Detalle, de modo que el contrato común tiene un uso visible y no queda como una declaración aislada en el modelo.
+Los tres tipos implementan la interfaz \texttt{Etiquetable}, cuyo método \texttt{generarEtiqueta()} devuelve un resumen breve de la carta. La etiqueta combina el juego con los datos propios del tipo; por ejemplo, «Pokémon · Fuego · Evolución», «Magic · Azul · Criatura» o «Mitos y Leyendas · Dragón · Aliado». La vista principal utiliza ese texto en la columna Detalle y el formulario lo usa como vista previa, de modo que el contrato común tiene un uso visible.
 
 \subsection{Entidad relacionada (C4)}
 
-La entidad relacionada es el coleccionista. Cada carta pertenece a un coleccionista y un coleccionista puede tener muchas cartas. La relación se representa con la clave foránea \texttt{coleccionista\_id} en la tabla carta. El formulario permite elegir un coleccionista existente o registrar uno nuevo sin abandonar la pantalla de la carta, lo que evita interrumpir el flujo de recepción.
+La entidad relacionada es el coleccionista. Cada carta pertenece a un coleccionista y un coleccionista puede tener muchas cartas. La relación se representa con la clave foránea \texttt{coleccionista\_id} en la tabla \texttt{carta}. El formulario permite elegir un coleccionista existente o registrar uno nuevo sin abandonar la pantalla de la carta.
 
 \subsection{Identificador único (C5)}
 
-El código de la carta se compone de un prefijo de tres letras según el juego, un guion y cuatro dígitos: PKM para Pokémon, MTG para Magic, MYL para Mitos y Leyendas y OPC para One Piece. Son válidos, por ejemplo, PKM-0001, MTG-0042, MYL-0007 y OPC-0015. El código se valida al crear la carta, no se repite y queda bloqueado durante la edición. El juego también se bloquea en edición para evitar que el prefijo deje de corresponder al tipo.
+El código de la carta se compone de un prefijo de tres letras según el juego, un guion y cuatro dígitos: PKM para Pokémon, MTG para Magic y MYL para Mitos y Leyendas. Son válidos, por ejemplo, PKM-0001, MTG-0042 y MYL-0007. El código se valida al crear la carta, no se repite y queda bloqueado durante la edición. El juego también se bloquea en edición para evitar que el prefijo deje de corresponder al tipo.
 
 \subsection{Estado (C6)}
 
-Los estados son Recibida, En vitrina y Vendida, en ese orden. Toda carta nueva se registra en Recibida. Si se sortea la regla R1, el estado solo puede avanzar al siguiente y una carta Vendida no se puede editar ni eliminar. Si la variante asignada es otra, el formulario mantiene la lista cerrada y aplica la regla correspondiente.
+Los estados son Recibida, En vitrina y Vendida, en ese orden. Toda carta nueva se registra en Recibida. La lista es cerrada y se valida en el modelo, en la interfaz y en la base de datos. La variante sorteada no es R1, por lo que no se restringe el paso de un estado a otro ni se impide editar o eliminar una carta vendida.
 
 \subsection{Validaciones (C7)}
 
-Las validaciones se aplican en el modelo y en el formulario. El modelo rechaza los datos inválidos con \texttt{IllegalArgumentException} y la interfaz muestra el mensaje en el área de estado. Las reglas principales son las siguientes:
+Las validaciones se aplican en el modelo, en el formulario y, cuando corresponde, en la base de datos. El modelo rechaza los datos inválidos con \texttt{IllegalArgumentException}; la interfaz muestra el mensaje en el área de estado. Las reglas principales son las siguientes:
 
 \begin{itemize}
   \item El código, el nombre, el juego, la rareza, la condición, el precio base, la fecha y el coleccionista son obligatorios.
   \item El precio base debe estar entre \$1.000 y \$10.000.000.
   \item La fecha de ingreso no puede ser futura.
   \item El juego, la rareza, la condición y el estado pertenecen a listas cerradas.
-  \item El código respeta el formato de prefijo y cuatro dígitos, y no puede repetirse.
-  \item Los campos propios del juego seleccionado son obligatorios; los demás se limpian.
+  \item El código respeta el formato de prefijo y cuatro dígitos, no puede repetirse y queda bloqueado en edición.
+  \item Los campos propios del juego seleccionado son obligatorios; los campos de los otros juegos quedan deshabilitados y se limpian.
   \item El coleccionista debe existir antes de guardar la carta.
-  \item No se puede avanzar más de un estado si se aplica R1.
+  \item Un coleccionista no puede superar las 3 cartas registradas (R2). El intento se rechaza con un mensaje que indica el motivo.
   \item Los mensajes indican el dato que debe corregirse y no se limitan a informar que ocurrió un error.
 \end{itemize}
 
 \subsection{Originalidad y datos (C8)}
 
-El caso es propio y no reproduce el taller mecánico del documento de referencia ni la academia de música del proyecto SonoRitmo. Los nombres de los coleccionistas, las cartas y los precios de la demostración serán inventados. La aplicación no utilizará servicios externos, imágenes de terceros ni datos personales reales.
+El caso es propio y no reproduce el taller mecánico del documento de referencia ni la academia de música del proyecto SonoRitmo. Los nombres de los coleccionistas, las cartas y los precios de la demostración son inventados. La aplicación no utiliza servicios externos, imágenes de terceros ni datos personales reales.
 
 % ============================================================
 \section{Modelo de datos}
 
-\subsection{Criterio de diseño de dos tablas}
+\subsection{Criterio de diseño y normalización}
 
-El modelo se limita a dos tablas: coleccionista y carta. La decisión responde a una razón de alcance y a una condición del enunciado. El elemento principal se resuelve con una sola tabla que contiene un discriminador de juego y columnas propias de cada tipo. La entidad relacionada se resuelve con una tabla independiente, lo que permite representar la relación uno a muchos exigida por C4.
+El esquema se diseñó sin un límite artificial de tablas. La versión anterior justificaba el uso de dos tablas con una condición del enunciado que no existe; esa restricción se elimina. El criterio actual es la normalización hasta tercera forma normal y la separación de los datos que dependen de cada tipo de carta.
 
-No se utiliza una tabla de catálogo para los juegos. Guardar el juego como un valor dentro de carta evita consumir una de las dos tablas y mantiene la integridad mediante una lista cerrada validada en la aplicación y en la base de datos. Tampoco se agrega una tabla de ventas: el estado Vendida es suficiente para el alcance del proyecto y no se necesita una factura ni un detalle de venta.
+El modelo queda compuesto por cinco tablas: \texttt{coleccionista} (entidad relacionada), \texttt{carta} (datos comunes y código del juego), \texttt{carta\_pokemon}, \texttt{carta\_magic} y \texttt{carta\_mitos} (atributos propios de cada juego).
 
-La herencia se resuelve con una estrategia de tabla única. Los datos comunes ocupan columnas obligatorias y los datos propios de cada juego ocupan columnas que aceptan valores nulos. La aplicación se encarga de completar solo las columnas del tipo seleccionado y de limpiar las demás. Esta solución resulta adecuada para un proyecto educativo con cuatro tipos y un número acotado de atributos.
+La estrategia corresponde a tabla por tipo para los atributos específicos. La tabla \texttt{carta} ya no contiene \texttt{tipo\_pokemon}, \texttt{etapa\_pokemon}, \texttt{color\_magic}, \texttt{tipo\_magic}, \texttt{raza\_mitos}, \texttt{tipo\_mitos} ni columnas equivalentes de otros juegos. Cada una de esas columnas vive en la tabla del tipo al que pertenece.
 
-\subsection{Tabla coleccionista}
+\paragraph{Justificación de 3FN.}
+\begin{itemize}
+  \item En \texttt{coleccionista}, todos los atributos no clave dependen completa y directamente de \texttt{id}; \texttt{rut} es clave candidata por su unicidad.
+  \item En \texttt{carta}, todos los atributos no clave dependen de \texttt{id} (y de \texttt{codigo}, que también es clave candidata). No hay atributos que dependan de otro atributo no clave. El juego se guarda como código de una lista cerrada, no como un nombre descriptivo replicado.
+  \item En \texttt{carta\_pokemon}, \texttt{carta\_magic} y \texttt{carta\_mitos}, la clave es \texttt{carta\_id}. Los dos atributos propios de cada tabla dependen directamente de esa clave; no existen dependencias parciales porque la clave es simple y no hay dependencias transitivas entre los atributos.
+  \item Al separar los atributos por tipo se eliminan las columnas que quedaban nulas según el juego y se evita mezclar en una misma relación datos que pertenecen a tipos distintos.
+  \item La relación entre \texttt{carta} y cada tabla de detalle es 1:1. La aplicación garantiza que una carta tenga exactamente la fila de detalle que corresponde a su juego y ninguna de las otras.
+\end{itemize}
+
+No se agrega una tabla de catálogo para los juegos porque el juego solo se almacena como código cerrado (PKM, MTG, MYL) y su nombre es una etiqueta de presentación del enum \texttt{Juego}; no hay atributos descriptivos del juego que justifiquen otra relación. Si en el futuro se agregara un cuarto juego, se crearían su subclase y su tabla de detalle, sin agregar columnas opcionales a \texttt{carta}.
+
+\subsection{Modelo entidad-relación (MER)}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{mer.png}
+\caption{Modelo entidad-relación de TCG Vault. Fuente: elaboración propia.}
+\label{fig:mer}
+\end{figure}
+
+El archivo editable del MER está en \texttt{docs/mer.mmd} y su imagen en \texttt{docs/mer.png}. Las relaciones se leen así: \texttt{COLECCIONISTA} 1:N \texttt{CARTA} (un coleccionista posee cero o muchas cartas); \texttt{CARTA} 1:0..1 \texttt{CARTA\_POKEMON} (una carta Pokémon tiene exactamente una fila de detalle Pokémon y las demás cartas no tienen fila en esa tabla); la misma lógica se aplica a \texttt{CARTA\_MAGIC} y \texttt{CARTA\_MITOS}. La exclusividad entre las tres tablas de detalle se controla en la aplicación: el DAO escribe solo la tabla que corresponde al juego de la carta.
+
+\subsection{Diccionario de datos}
+
+\subsubsection{Tabla coleccionista}
 
 \begin{table}[htbp]
 \centering
@@ -295,18 +336,18 @@ La herencia se resuelve con una estrategia de tabla única. Los datos comunes oc
 \toprule
 Campo & Tipo & Regla \\
 \midrule
-\texttt{id} & Entero & Clave primaria, generada automáticamente \\
-\texttt{rut} & Texto & Obligatorio, único, formato simple de RUT \\
-\texttt{nombre} & Texto & Obligatorio, entre 3 y 60 caracteres \\
-\texttt{telefono} & Texto & Obligatorio, 9 dígitos \\
-\texttt{correo} & Texto & Opcional, formato básico de correo \\
+\texttt{id} & INT & Clave primaria, autoincremental \\
+\texttt{rut} & VARCHAR(12) & Obligatorio, único, formato simple de RUT \\
+\texttt{nombre} & VARCHAR(60) & Obligatorio, entre 3 y 60 caracteres \\
+\texttt{telefono} & VARCHAR(9) & Obligatorio, 9 dígitos \\
+\texttt{correo} & VARCHAR(80) & Opcional, formato básico de correo \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Tabla carta}
+\subsubsection{Tabla carta}
 
-\begin{longtable}{@{}R{3.5cm}R{2.1cm}R{8.6cm}@{}}
+\begin{longtable}{@{}R{3.4cm}R{2.2cm}R{8.4cm}@{}}
 \caption{Diccionario de datos de la tabla carta. Fuente: elaboración propia.}
 \label{tab:carta}\\
 \toprule
@@ -320,47 +361,62 @@ Campo & Tipo & Regla \\
 \endhead
 \bottomrule
 \endfoot
-\texttt{id} & Entero & Clave primaria, generada automáticamente \\
-\texttt{codigo} & Texto & Obligatorio, único e inmutable; formato según el juego \\
-\texttt{nombre} & Texto & Obligatorio, entre 2 y 80 caracteres \\
-\texttt{juego} & Texto & PKM, MTG, MYL u OPC \\
-\texttt{rareza} & Texto & Común, Poco común, Rara, Ultra rara o Secreta \\
-\texttt{condicion} & Texto & Mint, Near Mint, Excelente, Buena o Jugada \\
-\texttt{precio\_base} & Entero & Entre \$1.000 y \$10.000.000 \\
-\texttt{fecha\_ingreso} & Fecha & Obligatoria, no futura \\
-\texttt{estado} & Texto & RECIBIDA, EN\_VITRINA o VENDIDA \\
-\texttt{coleccionista\_id} & Entero & Clave foránea a coleccionista \\
-\texttt{tipo\_pokemon} & Texto & Solo para PKM; lista cerrada \\
-\texttt{etapa\_pokemon} & Texto & Solo para PKM; Básica o Evolución \\
-\texttt{color\_magic} & Texto & Solo para MTG; lista cerrada \\
-\texttt{tipo\_magic} & Texto & Solo para MTG; lista cerrada \\
-\texttt{raza\_mitos} & Texto & Solo para MYL; lista cerrada \\
-\texttt{tipo\_mitos} & Texto & Solo para MYL; lista cerrada \\
-\texttt{color\_one\_piece} & Texto & Solo para OPC; lista cerrada \\
-\texttt{tipo\_one\_piece} & Texto & Solo para OPC; lista cerrada \\
+\texttt{id} & INT & Clave primaria, autoincremental \\
+\texttt{codigo} & VARCHAR(8) & Obligatorio, único e inmutable; formato según el juego \\
+\texttt{nombre} & VARCHAR(80) & Obligatorio, entre 2 y 80 caracteres \\
+\texttt{juego} & VARCHAR(3) & PKM, MTG o MYL \\
+\texttt{rareza} & VARCHAR(20) & Común, Poco común, Rara, Ultra rara o Secreta \\
+\texttt{condicion} & VARCHAR(20) & Mint, Near Mint, Excelente, Buena o Jugada \\
+\texttt{precio\_base} & INT & Entre \$1.000 y \$10.000.000 \\
+\texttt{fecha\_ingreso} & DATE & Obligatoria, no futura \\
+\texttt{estado} & VARCHAR(12) & RECIBIDA, EN\_VITRINA o VENDIDA \\
+\texttt{coleccionista\_id} & INT & Clave foránea a \texttt{coleccionista(id)} \\
 \end{longtable}
 
-\subsection{Relaciones y restricciones}
+\subsubsection{Tablas de detalle por juego}
 
-La relación principal es coleccionista 1:N carta. Un coleccionista puede tener varias cartas y cada carta pertenece a un solo coleccionista. La clave foránea se declara como obligatoria. La eliminación de un coleccionista que tenga cartas asociadas se rechaza para no dejar registros huérfanos.
+\begin{longtable}{@{}R{3.2cm}R{2.2cm}R{8.6cm}@{}}
+\caption{Diccionario de datos de las tablas de detalle. Fuente: elaboración propia.}
+\label{tab:detalle}\\
+\toprule
+Tabla y campo & Tipo & Regla \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small\itshape (continuación)}\\
+\toprule
+Tabla y campo & Tipo & Regla \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{carta\_pokemon.carta\_id} & INT & PK y FK a \texttt{carta(id)}, \texttt{ON DELETE CASCADE} \\
+\texttt{carta\_pokemon.tipo\_pokemon} & VARCHAR(20) & Fuego, Agua, Planta, Eléctrico, Psíquico, Lucha, Oscuro, Metal, Dragón o Incoloro \\
+\texttt{carta\_pokemon.etapa\_pokemon} & VARCHAR(12) & Básica o Evolución \\
+\texttt{carta\_magic.carta\_id} & INT & PK y FK a \texttt{carta(id)}, \texttt{ON DELETE CASCADE} \\
+\texttt{carta\_magic.color\_magic} & VARCHAR(12) & Blanco, Azul, Negro, Rojo, Verde o Incoloro \\
+\texttt{carta\_magic.tipo\_magic} & VARCHAR(20) & Criatura, Instantáneo, Conjuro, Encantamiento, Artefacto o Tierra \\
+\texttt{carta\_mitos.carta\_id} & INT & PK y FK a \texttt{carta(id)}, \texttt{ON DELETE CASCADE} \\
+\texttt{carta\_mitos.raza\_mitos} & VARCHAR(12) & Humano, Elfo, Orco, Dragón, Bestia u Otro \\
+\texttt{carta\_mitos.tipo\_mitos} & VARCHAR(12) & Aliado, Tótem, Talismán o Arma \\
+\end{longtable}
 
-Las restricciones de integridad se aplican en dos niveles. En la base de datos se declaran la clave primaria, la clave foránea, la unicidad del código y del RUT, y las comprobaciones de rango para el precio base. En la aplicación se validan las listas cerradas, el formato del código, la correspondencia entre prefijo y juego, la fecha no futura y la obligatoriedad de los campos propios del tipo. Duplicar la validación evita que un dato inválido llegue a la base por una ruta alternativa.
+\subsection{Relaciones y restricciones de integridad}
 
 \begin{itemize}
-  \item Código único y no editable después de guardar.
-  \item Juego y código bloqueados durante la edición para conservar la coherencia del prefijo.
-  \item Precio base mayor que cero y dentro del rango definido.
-  \item Estado inicial Recibida.
-  \item Una carta Vendida no se elimina si se aplica R1.
-  \item Un coleccionista con cartas no se elimina.
-  \item Los campos propios de un juego quedan nulos en los demás tipos.
+  \item La relación principal es \texttt{coleccionista} 1:N \texttt{carta}. La clave foránea \texttt{coleccionista\_id} es obligatoria y usa \texttt{ON DELETE RESTRICT}: un coleccionista con cartas no se elimina.
+  \item Cada tabla de detalle tiene \texttt{carta\_id} como clave primaria y clave foránea con \texttt{ON DELETE CASCADE}. Al eliminar una carta se elimina también su fila de detalle, sin dejar registros huérfanos.
+  \item \texttt{carta.codigo} es único. \texttt{carta.juego} y el prefijo del código deben corresponder.
+  \item Las listas cerradas se validan en la aplicación y se refuerzan con restricciones \texttt{CHECK} en la base de datos.
+  \item \texttt{carta} no contiene columnas propias de un juego; los datos específicos solo pueden llegar a la tabla que corresponde.
+  \item La aplicación escribe \texttt{carta} y su tabla de detalle dentro de una misma transacción, de modo que no puede quedar una carta sin detalle ni un detalle sin carta.
+  \item R2 se aplica en la misma transacción de escritura: se bloquea la fila del coleccionista, se cuentan sus cartas y se rechaza la operación si superaría el límite de 3.
 \end{itemize}
 
 \subsection{Persistencia}
 
-La persistencia se implementa con MySQL y el controlador JDBC. La aplicación no utiliza archivos de texto, JSON ni hojas de cálculo para almacenar los datos. La conexión se centraliza en una clase \texttt{ConexionBD}; así las credenciales no se repiten en el resto del código. Las operaciones de lectura y escritura se agrupan en DAO, y cada recurso JDBC se cierra al finalizar la operación.
+La persistencia se implementa con MySQL y el controlador JDBC. La aplicación no utiliza archivos de texto, JSON ni hojas de cálculo para almacenar los datos. La conexión se centraliza en \texttt{ConexionBD}; las operaciones de lectura y escritura se agrupan en DAO y cada recurso JDBC se cierra al finalizar la operación.
 
-El script de base de datos crea las dos tablas, sus restricciones y un conjunto de datos ficticios para la demostración. La base se llama \texttt{tcgvault} y utiliza codificación UTF-8. El script se entrega junto con el proyecto para que el docente pueda reproducir el entorno sin pasos manuales adicionales.
+El script \texttt{scripts/tcgvault\_mysql.sql} crea la base \texttt{tcgvault}, las cinco tablas, sus restricciones y los datos ficticios para la demostración. La base usa codificación UTF-8.
 
 % ============================================================
 \section{Diseño orientado a objetos}
@@ -369,27 +425,36 @@ El script de base de datos crea las dos tablas, sus restricciones y un conjunto 
 
 La clase \texttt{Carta} reúne los datos comunes y declara los comportamientos que dependen del tipo. Sus atributos son \texttt{id}, \texttt{codigo}, \texttt{nombre}, \texttt{juego}, \texttt{rareza}, \texttt{condicion}, \texttt{precioBase}, \texttt{fechaIngreso}, \texttt{estado} y \texttt{coleccionista}. El constructor y los métodos \texttt{set} validan los datos y rechazan los valores inválidos con \texttt{IllegalArgumentException}. El método \texttt{calcularPrecioVenta()} es abstracto, al igual que \texttt{getTipo()}, que devuelve el nombre legible del juego.
 
-La clase también implementa la interfaz \texttt{Etiquetable}. El método \texttt{generarEtiqueta()} se declara abstracto en \texttt{Carta} y se concreta en cada subclase, porque la etiqueta debe incluir los datos propios del juego. De esta manera, la interfaz no obliga a repetir la lógica común y cada tipo conserva su propia descripción.
+La clase también implementa la interfaz \texttt{Etiquetable}. El método \texttt{generarEtiqueta()} se declara abstracto en \texttt{Carta} y se concreta en cada subclase, porque la etiqueta debe incluir los datos propios del juego.
 
 \subsection{Subclases}
 
-\texttt{CartaPokemon} agrega \texttt{tipoPokemon} y \texttt{etapa}. Su cálculo aplica el factor 1,35 y suma un 10~\% del precio base cuando la rareza es Ultra rara o Secreta. \texttt{CartaMagic} agrega \texttt{colorMagic} y \texttt{tipoMagic}; su cálculo aplica 1,30 y suma \$3.000 cuando la carta es Criatura. \texttt{CartaMitos} agrega \texttt{razaMitos} y \texttt{tipoMitos}; su cálculo aplica 1,25 y suma \$2.000 cuando la raza es Dragón. \texttt{CartaOnePiece} agrega \texttt{colorOnePiece} y \texttt{tipoOnePiece}; su cálculo aplica 1,40 y suma \$4.000 cuando la carta es Líder.
+\texttt{CartaPokemon} agrega \texttt{tipoPokemon} y \texttt{etapa}. Su cálculo aplica el factor 1,35 y suma un 10~\% del precio base cuando la rareza es Ultra rara o Secreta. \texttt{CartaMagic} agrega \texttt{colorMagic} y \texttt{tipoMagic}; su cálculo aplica 1,30 y suma \$3.000 cuando la carta es Criatura. \texttt{CartaMitos} agrega \texttt{razaMitos} y \texttt{tipoMitos}; su cálculo aplica 1,25 y suma \$2.000 cuando la raza es Dragón.
 
-Cada subclase valida sus propios campos en los métodos \texttt{set} y en el constructor. También implementa \texttt{generarEtiqueta()} con un texto breve que combina el juego y los datos propios. El polimorfismo se observa cuando la tabla y el formulario trabajan con una referencia \texttt{Carta} y obtienen el precio y la etiqueta correctos sin preguntar de forma explícita por la clase.
+Cada subclase valida sus propios campos en los métodos \texttt{set} y en el constructor. También implementa \texttt{generarEtiqueta()} con un texto breve que combina el juego y los datos propios. El polimorfismo se observa cuando la tabla, el formulario, los indicadores I4 y el cálculo del precio trabajan con una referencia \texttt{Carta} y obtienen el resultado correcto sin preguntar de forma explícita por la clase.
 
 \subsection{Interfaz Etiquetable}
 
-La interfaz \texttt{Etiquetable} declara el método \texttt{generarEtiqueta()}. Su propósito es ofrecer un contrato común para todos los tipos y evitar que la vista principal construya textos condicionales con \texttt{instanceof}. La tabla usa el método en la columna Detalle y el formulario lo utiliza para mostrar una vista previa de la carta mientras se completa.
+La interfaz \texttt{Etiquetable} declara el método \texttt{generarEtiqueta()}. Su propósito es ofrecer un contrato común para todos los tipos y evitar que la vista principal construya textos condicionales con \texttt{instanceof}. La tabla usa el método en la columna Detalle y el formulario lo utiliza para mostrar una vista previa mientras se completa.
 
 \subsection{Coleccionista}
 
-\texttt{Coleccionista} es una clase con \texttt{id}, \texttt{rut}, \texttt{nombre}, \texttt{telefono} y \texttt{correo}. Valida que el RUT no esté vacío, que el nombre tenga un largo razonable y que el teléfono tenga nueve dígitos. La relación con \texttt{Carta} se representa con el atributo \texttt{coleccionista} y con la clave foránea correspondiente en la base de datos. La aplicación no elimina coleccionistas con cartas asociadas.
+\texttt{Coleccionista} es una clase con \texttt{id}, \texttt{rut}, \texttt{nombre}, \texttt{telefono} y \texttt{correo}. Valida que el RUT tenga formato, que el nombre tenga un largo razonable y que el teléfono tenga nueve dígitos. La relación con \texttt{Carta} se representa con el atributo \texttt{coleccionista} y con la clave foránea correspondiente en la base de datos.
+
+\subsection{Regla R2 e indicadores I4}
+
+\begin{itemize}
+  \item \texttt{ReglaLimiteColeccionista} contiene el límite 3 y la validación \texttt{validar(cartasActuales, nombreColeccionista)}. Si la cantidad alcanza el límite, lanza \texttt{LimiteColeccionistaException} con un mensaje que explica el motivo. Es una clase sin estado, fácil de probar.
+  \item \texttt{LimiteColeccionistaException} es una excepción de negocio distinta de \texttt{PersistenciaException}, para que el controlador muestre el rechazo de R2 como una regla y no como una falla de conexión.
+  \item \texttt{IndicadoresCarta} calcula la cantidad de cartas y la suma de \texttt{calcularPrecioVenta()} sobre una colección completa. El controlador lo invoca cada vez que la lista de cartas cambia y escribe el resultado en las etiquetas permanentes de la vista principal.
+  \item \texttt{CartaJdbcDAO} aplica R2 en una transacción: bloquea la fila del coleccionista con \texttt{SELECT ... FOR UPDATE}, cuenta sus cartas excluyendo la carta que se edita y llama a \texttt{ReglaLimiteColeccionista.validar}. Si la validación falla, hace rollback y no inserta ni actualiza nada.
+\end{itemize}
 
 \subsection{DAO y acceso a datos}
 
 El acceso a datos se organiza con dos contratos: \texttt{CartaDAO} y \texttt{ColeccionistaDAO}. Cada contrato declara las operaciones de listado, inserción, actualización y eliminación que necesita la vista. Las implementaciones \texttt{CartaJdbcDAO} y \texttt{ColeccionistaJdbcDAO} contienen el SQL y la conversión entre \texttt{ResultSet} y objetos del modelo. La interfaz de usuario no conoce tablas ni sentencias SQL.
 
-La clase \texttt{PersistenciaException} envuelve los errores de JDBC y entrega un mensaje comprensible para el usuario. El controlador captura esa excepción y la muestra en el área de mensajes. Las validaciones del modelo se capturan por separado como \texttt{IllegalArgumentException}, para que el usuario distinga un dato mal ingresado de un problema de conexión.
+\texttt{PersistenciaException} envuelve los errores de JDBC y entrega un mensaje comprensible para el usuario. El controlador captura esa excepción, \texttt{IllegalArgumentException} y \texttt{LimiteColeccionistaException} por separado, para que el usuario distinga un dato mal ingresado, un límite de negocio y un problema de conexión.
 
 \subsection{Responsabilidades de las clases}
 
@@ -397,7 +462,7 @@ La clase \texttt{PersistenciaException} envuelve los errores de JDBC y entrega u
 \centering
 \caption{Responsabilidades de las clases principales. Fuente: elaboración propia.}
 \label{tab:responsabilidades}
-\begin{tabularx}{\textwidth}{@{}P{4.6cm}L@{}}
+\begin{tabularx}{\textwidth}{@{}P{4.8cm}L@{}}
 \toprule
 Clase o interfaz & Responsabilidad \\
 \midrule
@@ -405,15 +470,17 @@ Clase o interfaz & Responsabilidad \\
 \texttt{CartaPokemon} & Atributos y regla de precio de Pokémon \\
 \texttt{CartaMagic} & Atributos y regla de precio de Magic \\
 \texttt{CartaMitos} & Atributos y regla de precio de Mitos y Leyendas \\
-\texttt{CartaOnePiece} & Atributos y regla de precio de One Piece \\
 \texttt{Etiquetable} & Contrato común para generar la etiqueta descriptiva \\
 \texttt{Coleccionista} & Datos y validaciones del propietario de las cartas \\
+\texttt{ReglaLimiteColeccionista} & Límite R2 de 3 cartas y validación con mensaje \\
+\texttt{LimiteColeccionistaException} & Error de negocio cuando se supera R2 \\
+\texttt{IndicadoresCarta} & Conteo y suma del precio calculado para I4 \\
 \texttt{CartaDAO} & Contrato de persistencia de cartas \\
 \texttt{ColeccionistaDAO} & Contrato de persistencia de coleccionistas \\
-\texttt{CartaJdbcDAO} & Implementación JDBC de las operaciones de carta \\
+\texttt{CartaJdbcDAO} & Persistencia de carta + detalle por tipo y transacción R2 \\
 \texttt{ColeccionistaJdbcDAO} & Implementación JDBC de las operaciones de coleccionista \\
 \texttt{PersistenciaException} & Error controlado de acceso a datos \\
-\texttt{MainController} & Formulario, tabla, búsqueda, filtro y mensajes \\
+\texttt{MainController} & Formulario, tabla, búsqueda, indicadores y mensajes \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -423,78 +490,85 @@ Clase o interfaz & Responsabilidad \\
 
 \subsection{Estructura del proyecto}
 
-El proyecto se organiza como una aplicación Maven con Java 21 y JavaFX 21. La estructura sigue la separación de responsabilidades del proyecto SonoRitmo, utilizado como referencia de estilo y organización. Se mantienen las clases \texttt{App} y \texttt{Launcher}, la conexión centralizada, el modelo, los DAO, el controlador y las vistas FXML.
+El proyecto se organiza como una aplicación Maven con Java 21 y JavaFX 21. La estructura sigue la separación de responsabilidades del proyecto SonoRitmo, utilizado como referencia de estilo y organización. Se mantienen las clases \texttt{App} y \texttt{Launcher}, la conexión centralizada, el modelo, los DAO, el controlador y las vistas FXML. Se agregó Maven Wrapper para compilar sin una instalación previa de Maven y JUnit 5 para las pruebas unitarias.
 
 \begin{itemize}
   \item Paquete \texttt{cl.duoc.tcgvault}: \texttt{App} y \texttt{Launcher}.
   \item Paquete \texttt{conexion}: \texttt{ConexionBD}.
-  \item Paquete \texttt{model}: \texttt{Carta}, cuatro subclases, \texttt{Etiquetable} y \texttt{Coleccionista}.
+  \item Paquete \texttt{model}: \texttt{Carta}, tres subclases, \texttt{Etiquetable}, \texttt{Coleccionista}, \texttt{IndicadoresCarta}, \texttt{ReglaLimiteColeccionista} y enums.
   \item Paquete \texttt{dao}: contratos, implementaciones JDBC y \texttt{PersistenciaException}.
   \item Paquete \texttt{controller}: \texttt{MainController}.
   \item Recursos: \texttt{main-view.fxml} y \texttt{styles.css}.
   \item Scripts: \texttt{tcgvault\_mysql.sql}.
+  \item Documentación: \texttt{TCG\_Vault\_Informe.md}, \texttt{TCG\_Vault\_Informe.tex}, \texttt{docs/mer.mmd} y \texttt{docs/mer.png}.
 \end{itemize}
 
 \subsection{Vista principal}
 
-La vista principal se divide en tres zonas. A la izquierda se ubica el formulario de registro y edición. A la derecha, la tabla de cartas con el buscador, el filtro por juego y los botones de acción. En la parte inferior se muestra un área de mensajes con colores distintos para éxito, información y error. La distribución replica el esquema de SonoRitmo, pero incorpora la búsqueda y el filtro como elementos permanentes.
+La vista principal se divide en dos zonas. A la izquierda se ubica el formulario de registro y edición. A la derecha, los indicadores permanentes I4, el buscador, la tabla de cartas y los botones de acción. En la parte inferior se muestra un área de mensajes con colores distintos para éxito, información y error.
 
 La tabla muestra las columnas ID, Juego, Código, Nombre, Coleccionista, Estado, Precio calculado y Detalle. La columna Detalle utiliza la etiqueta generada por cada tipo. El precio se formatea en pesos chilenos. La tabla se actualiza después de cada operación y conserva el orden por identificador.
 
-El buscador filtra en tiempo real por código, nombre de la carta o nombre y RUT del coleccionista. El filtro por juego ofrece las opciones Todos, Pokémon, Magic, Mitos y Leyendas y One Piece. Ambos criterios se combinan: la tabla muestra solo las cartas que cumplen la búsqueda y el juego seleccionado. Si se sortea I3, esta funcionalidad se presenta como requisito; si no, se mantiene como apoyo a la usabilidad.
+El buscador filtra en tiempo real por código, nombre de la carta o nombre y RUT del coleccionista. No existe filtro por juego: I3 no fue sorteada y se retiró para no ampliar el alcance.
+
+\subsection{Indicadores permanentes I4}
+
+En la parte superior de la zona derecha, siempre visible, hay dos indicadores: \textbf{Cartas registradas}, calculado con \texttt{IndicadoresCarta.contar(todas)}, y \textbf{Valor total calculado}, calculado con \texttt{IndicadoresCarta.sumarPrecioCalculado(todas)} y formateado en pesos.
+
+Ambos se calculan sobre la lista completa \texttt{todas}, no sobre la lista filtrada \texttt{filtradas}. Por eso, si el usuario escribe una búsqueda que no devuelve resultados, los indicadores siguen mostrando el total real de cartas registradas y su valor. Se actualizan al cargar la vista y después de cada alta, edición o eliminación.
 
 \subsection{Formulario de carta}
 
-El formulario contiene los datos comunes y una sección que cambia según el juego. Al seleccionar Pokémon se habilitan tipo y etapa; al seleccionar Magic, color y tipo de carta; al seleccionar Mitos y Leyendas, raza y tipo; al seleccionar One Piece, color y tipo. Los campos de los otros juegos se deshabilitan y se limpian para evitar datos residuales.
+El formulario contiene los datos comunes y una sección que cambia según el juego. Al seleccionar Pokémon se habilitan tipo y etapa; al seleccionar Magic, color y tipo de carta; al seleccionar Mitos y Leyendas, raza y tipo. Los campos de los otros juegos se deshabilitan y se limpian para evitar datos residuales.
 
 El código se ingresa manualmente al crear la carta y se valida contra el prefijo del juego. En edición, el código y el juego se bloquean. El coleccionista se elige desde un \texttt{ComboBox} que se carga al iniciar la vista. El botón Nuevo coleccionista abre un diálogo modal con RUT, nombre, teléfono y correo; al guardar, el nuevo registro queda seleccionado en el formulario principal.
 
-El estado se muestra como una lista cerrada. Al crear, queda en Recibida. Al editar, si se aplica R1, se ofrecen el estado actual y el siguiente, de modo que la carta solo pueda mantenerse o avanzar; una carta Vendida no permite edición ni eliminación. El botón Registrar cambia a Guardar cambios durante la edición, y el botón Cancelar restablece el formulario y limpia la selección de la tabla.
+Al crear, el estado queda fijo en Recibida. Al editar, se ofrece la lista completa de estados, sin la restricción de avance de R1. El botón Registrar cambia a Guardar cambios durante la edición y el botón Cancelar restablece el formulario y limpia la selección de la tabla.
 
-\subsection{Flujo de edición y eliminación}
+\subsection{Flujo de edición, eliminación y R2}
 
 Al seleccionar una fila y presionar Editar, el formulario se completa con los datos de la carta. El controlador conserva una referencia al objeto en edición y, al guardar, actualiza el registro existente en lugar de insertar uno nuevo. Si el formulario se cancela, la referencia se descarta y la tabla no cambia.
 
-La eliminación exige confirmación. El diálogo indica el código y el nombre de la carta, y advierte que la acción no se puede deshacer. Si el usuario cancela, no se ejecuta la operación. Si se aplica R1 y la carta está Vendida, el botón se deshabilita y el controlador muestra un mensaje explicativo.
+La eliminación exige confirmación. El diálogo indica el código y el nombre de la carta, y advierte que la acción no se puede deshacer. Si el usuario cancela, no se ejecuta la operación. Cualquier carta puede editarse o eliminarse, independientemente de su estado.
+
+Al registrar o editar, el DAO aplica R2. Si el coleccionista ya tiene 3 cartas, la operación se rechaza, se hace rollback y el controlador muestra el mensaje de \texttt{LimiteColeccionistaException} en el área de estado. La carta no se guarda y los indicadores no cambian.
 
 \subsection{Estilos y tema visual}
 
-La aplicación utiliza una hoja de estilos propia, \texttt{styles.css}. El tema se inspira en el material de las cartas coleccionables: azul oscuro para los encabezados, dorado para los acentos y gris claro para los fondos. La tabla usa filas alternas y colores de estado si se sortea I2. Los mensajes de éxito, información y error conservan una paleta coherente y un contraste suficiente para la lectura.
-
-La hoja de estilos se aplica a la escena completa desde \texttt{App}. No se utilizan estilos inline dispersos en el FXML, salvo los casos imprescindibles. Esta decisión facilita el mantenimiento y cumple con el requisito de una hoja de estilos propia.
+La aplicación utiliza una hoja de estilos propia, \texttt{styles.css}. El tema se inspira en el material de las cartas coleccionables: azul oscuro para los encabezados, dorado para los acentos y gris claro para los fondos. La tabla usa filas alternas. Los indicadores I4 usan un panel claro para la cantidad y un panel azul oscuro con texto dorado para el valor total. Los mensajes de éxito, información y error conservan una paleta coherente y un contraste suficiente para la lectura.
 
 % ============================================================
 \section{Requisitos funcionales}
-
-Los requisitos funcionales se resuelven sobre la vista principal y el formulario secundario. La tabla siguiente relaciona cada requisito con la solución prevista y con la evidencia que se mostrará en la defensa.
 
 \begin{table}[htbp]
 \centering
 \caption{Cobertura de los requisitos funcionales. Fuente: elaboración propia.}
 \label{tab:rf}
 \small
-\begin{tabularx}{\textwidth}{@{}P{3.8cm}L L@{}}
+\begin{tabularx}{\textwidth}{@{}P{3.7cm}L L@{}}
 \toprule
 Requisito & Solución prevista & Evidencia \\
 \midrule
-RF1. Registrar desde formulario & Formulario secundario con selección de coleccionista y botón para registrar uno nuevo & Demostración de alta de carta y coleccionista \\
-RF2. Tabla con datos & Tabla principal con código, tipo, coleccionista, estado y precio calculado & Vista principal con datos de prueba \\
-RF3. Búsqueda en tiempo real & Buscador por código, nombre o datos del coleccionista & Filtrado mientras se escribe \\
+RF1. Registrar desde formulario & Formulario con selección de coleccionista y botón para registrar uno nuevo & Demostración de alta de carta y coleccionista \\
+RF2. Tabla con datos & Tabla principal con ID, juego, código, nombre, coleccionista, estado, precio calculado y detalle & Vista principal con datos de prueba \\
+RF3. Búsqueda en tiempo real & Buscador por código, nombre o datos del coleccionista & Filtrado mientras se escribe, sin alterar I4 \\
 RF4. Editar seleccionada & Formulario cargado, código y juego bloqueados, tabla actualizada & Edición de una carta existente \\
 RF5. Eliminar con confirmación & Diálogo de confirmación antes de borrar & Cancelar y confirmar eliminación \\
-RF6. Campos por tipo & Se habilitan solo los campos del juego seleccionado & Cambio entre los cuatro juegos \\
+RF6. Campos por tipo & Se habilitan solo los campos del juego seleccionado & Cambio entre los tres juegos \\
 RF7. Hoja de estilos & \texttt{styles.css} aplicada a toda la aplicación & Revisión visual y código fuente \\
-RF8. Persistencia MySQL & DAO JDBC sobre dos tablas; sin archivos de datos & Cerrar y abrir la aplicación \\
+RF8. Persistencia MySQL & DAO JDBC sobre cinco tablas normalizadas; sin archivos de datos & Cerrar y abrir la aplicación \\
+R2. Límite por coleccionista & Límite de 3 cartas validado en transacción & Rechazo de la cuarta carta con mensaje \\
+I4. Indicadores permanentes & Cantidad y suma del precio calculado siempre visibles & Totales actualizados tras alta, edición y eliminación \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-La trazabilidad se mantiene en la defensa: cada requisito se asocia con una acción concreta de la interfaz y con una consulta a la base de datos. La búsqueda y el filtro no alteran los datos, solo modifican la vista. La edición y la eliminación se confirman antes de ejecutarse, y la persistencia se comprueba reiniciando la aplicación.
+La búsqueda no altera los datos ni los indicadores, solo modifica las filas visibles. La edición y la eliminación se confirman antes de ejecutarse, y la persistencia se comprueba reiniciando la aplicación.
 
 % ============================================================
 \section{Reglas de negocio y validaciones}
 
-Las reglas se concentran en el modelo y en el controlador. El modelo protege la integridad de cada objeto y el controlador traduce los errores a mensajes comprensibles. La base de datos refuerza las restricciones críticas, en especial la unicidad del código y la relación con el coleccionista.
+Las reglas se concentran en el modelo, el DAO y el controlador. El modelo protege la integridad de cada objeto, el DAO aplica R2 dentro de la transacción y el controlador traduce los errores a mensajes comprensibles. La base de datos refuerza las restricciones críticas, en especial la unicidad del código, las listas cerradas y la relación con el coleccionista.
 
 \begin{longtable}{@{}R{3.5cm}R{4.2cm}R{6.5cm}@{}}
 \caption{Validaciones y mensajes previstos. Fuente: elaboración propia.}
@@ -516,72 +590,66 @@ Código repetido & Unicidad en la base de datos & El código PKM-0001 ya está r
 Nombre & Entre 2 y 80 caracteres & El nombre debe tener entre 2 y 80 caracteres. \\
 Precio base & Entre \$1.000 y \$10.000.000 & El precio base debe estar entre \$1.000 y \$10.000.000. \\
 Fecha de ingreso & No puede ser futura & La fecha de ingreso no puede ser posterior a hoy. \\
-Juego & Lista cerrada de cuatro valores & Selecciona un juego válido. \\
+Juego & Lista cerrada de tres valores & Selecciona un juego válido. \\
 Rareza y condición & Listas cerradas & Selecciona una rareza y una condición válidas. \\
 Campos del tipo & Obligatorios según el juego & Para Pokémon debes indicar tipo y etapa. \\
 Coleccionista & Debe existir & Selecciona o registra un coleccionista. \\
-RUT del coleccionista & Único y no vacío & El RUT ya está registrado. \\
+RUT del coleccionista & Único y con formato & El RUT ya está registrado. \\
 Teléfono & Nueve dígitos & El teléfono debe tener 9 dígitos. \\
-Transición de estado R1 & Solo al estado siguiente & La carta solo puede avanzar a En vitrina. \\
-Carta Vendida con R1 & No se edita ni elimina & Una carta vendida no se puede modificar. \\
-Límite R2 & Máximo 20 cartas por coleccionista & El coleccionista alcanzó el límite de 20 cartas. \\
-Capacidad R3 & Máximo 15 cartas por juego no vendidas & No hay capacidad para más cartas de este juego. \\
+Estado inicial & Toda carta nueva parte en Recibida & Una carta nueva debe quedar en estado Recibida. \\
+Límite R2 & Máximo 3 cartas por coleccionista & No se puede guardar la carta: Camila Rojas ya tiene 3 cartas registradas y el límite es de 3 cartas por coleccionista (R2). \\
 \end{longtable}
 
 % ============================================================
 \section{Variantes}
 
-La variante considerada para esta planificación es R1 e I3. La elección permite mostrar un flujo de estados claro y un filtro por juego coherente con la necesidad de separar las cartas. Si el docente asigna otra combinación, se reemplaza la tarea correspondiente y se conserva el resto de la planificación.
+\subsection{Variante sorteada: R2 e I4}
 
 \begin{table}[htbp]
 \centering
-\caption{Variantes y forma de implementación. Fuente: elaboración propia.}
+\caption{Variante sorteada e implementación. Fuente: elaboración propia.}
 \label{tab:variantes}
-\begin{tabularx}{\textwidth}{@{}P{3.6cm}L@{}}
+\begin{tabularx}{\textwidth}{@{}P{3.8cm}L@{}}
 \toprule
-Variante & Implementación prevista \\
+Variante & Implementación \\
 \midrule
-R1. Avance de estado & Solo se permite avanzar al estado siguiente. Vendida no se edita ni elimina. \\
-R2. Límite por coleccionista & Se cuentan las cartas del coleccionista antes de insertar y se rechaza el exceso. \\
-R3. Capacidad por tipo & Se cuentan las cartas del juego que no estén vendidas y se rechaza el exceso. \\
-R4. Descuento por cantidad & Si el coleccionista tiene 3 o más cartas, se reduce 10~\% el precio calculado. \\
-I1. Tema acorde al contexto & Paleta azul oscuro, dorado y gris claro en toda la aplicación. \\
-I2. Estado visible en la tabla & Cada fila se colorea según Recibida, En vitrina o Vendida. \\
-I3. Filtro por tipo & Selector Todos, Pokémon, Magic, Mitos y Leyendas y One Piece, combinado con la búsqueda. \\
-I4. Indicadores permanentes & Cantidad de cartas registradas y suma del precio calculado, actualizados tras cada operación. \\
+\textbf{R2. Límite por entidad relacionada} & Un coleccionista puede tener como máximo \textbf{3 cartas}. Al registrar una carta o reasignarla a otro coleccionista, el DAO bloquea la fila del coleccionista, cuenta sus cartas (excluyendo la propia carta si se edita) y rechaza la operación si superaría el límite. La transacción hace rollback y se muestra un mensaje con el nombre del coleccionista, el límite y el motivo. \\
+\textbf{I4. Indicadores permanentes} & La vista principal muestra en todo momento la cantidad de cartas registradas y la suma de su precio calculado. Los valores se calculan sobre todas las cartas, no sobre la tabla filtrada, y se actualizan después de cada alta, edición o eliminación. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-La variante real debe quedar registrada en la ficha de propuesta y en la portada del informe final. El equipo no debe implementar todas las variantes: hacerlo amplía el alcance y resta tiempo a las pruebas de los requisitos obligatorios.
+\subsection{Variantes excluidas}
+
+Las siguientes variantes no fueron sorteadas y no se implementan: R1 (avance de estado), R3 (capacidad por juego), R4 (descuento por cantidad), I1 (tema), I2 (estado visible con colores por fila) e I3 (filtro por juego). En particular, R3 e I3 no son obligatorias; el filtro por juego se retiró de la interfaz y R1 se retiró del controlador, del modelo y de la documentación. La versión anterior de la ficha indicaba «variante considerada R1 e I3»; esa indicación fue eliminada y reemplazada por la variante sorteada R2 e I4.
+
+El equipo no debe implementar todas las variantes: hacerlo amplía el alcance y resta tiempo a las pruebas de los requisitos obligatorios.
 
 % ============================================================
 \section{Planificación}
 
 \subsection{Enfoque de trabajo}
 
-El trabajo se organiza en ocho jornadas, con una entrega funcional al final de cada una. La prioridad es completar primero el modelo, la persistencia y el CRUD; la búsqueda, el filtro y los estilos se incorporan cuando la base ya funciona. Esta secuencia reduce el riesgo de terminar con una interfaz vistosa pero sin datos persistentes.
+El trabajo se reorganizó en seis días, desde el viernes 11 hasta el miércoles 16 de diciembre, porque la presentación es el miércoles 16 y el cronograma anterior de ocho jornadas ya no cabía en el plazo. La prioridad es completar primero el modelo, la persistencia, R2 y CRUD; los indicadores I4 y los estilos se integran sobre una base que ya funciona. El domingo 13 se reserva como margen para atrasos.
 
 La pareja trabaja con ramas cortas y revisiones cruzadas. Cada integrante prueba el trabajo del otro antes de integrarlo a la rama principal. Las decisiones de diseño se registran en el README para que la defensa no dependa de la memoria.
 
-\subsection{Cronograma}
+\subsection{Cronograma ajustado}
 
 \begin{table}[htbp]
 \centering
-\caption{Cronograma de trabajo. Fuente: elaboración propia.}
+\caption{Cronograma de trabajo ajustado del 11 al 16 de diciembre. Fuente: elaboración propia.}
 \label{tab:cronograma}
-\begin{tabularx}{\textwidth}{@{}P{1.8cm}P{6.2cm}L@{}}
+\begin{tabularx}{\textwidth}{@{}P{1.8cm}L P{4.0cm}@{}}
 \toprule
-Jornada & Actividad principal & Entregable \\
+Fecha & Actividad principal & Entregable \\
 \midrule
-Día 0 & Ficha de propuesta, repositorio, proyecto Maven y conexión base & Repositorio con primer commit \\
-Día 1 & Script SQL de dos tablas, clase abstracta, subclases e interfaz & Modelo y base de datos creados \\
-Día 2 & Validaciones, DAO de cartas y DAO de coleccionistas & Persistencia CRUD funcionando \\
-Día 3 & Vista FXML, tabla, búsqueda y filtro por juego & Vista principal operativa \\
-Día 4 & Formulario dinámico, registro de coleccionista y edición & RF1, RF4 y RF6 \\
-Día 5 & Eliminación con confirmación, R1, estilos y estados visuales & RF5, RF7 y variante \\
-Día 6 & Pruebas de integración, persistencia y datos ficticios & RF8 validado \\
-Día 7 & README, ensayo de defensa y entrega & Versión final \\
+Vie 11 & Corrección de la ficha, alcance de tres juegos, variante R2/I4, repositorio e invitación al docente & Ficha corregida y repositorio con commits iniciales \\
+Sáb 12 & MER, script SQL de cinco tablas en 3FN, modelo y adaptación del DAO & Esquema y persistencia normalizados \\
+Dom 13 & Reserva para atrasos o recuperación de alguna tarea pendiente & Margen de contingencia \\
+Lun 14 & Implementación de R2 e I4, retiro de R1 e I3, pruebas funcionales y unitarias & R2 e I4 demostrables; suite de pruebas \\
+Mar 15 & README, informe Markdown, informe LaTeX, compilación y ensayo de la defensa & Versión final y ensayo \\
+Mié 16 & Presentación y defensa del caso & Exposición final \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -596,9 +664,9 @@ Día 7 & README, ensayo de defensa y entrega & Versión final \\
 \toprule
 Integrante & Responsabilidad principal & Apoyo \\
 \midrule
-Integrante A & Modelo, validaciones, DAO y base de datos & Pruebas de interfaz y defensa \\
-Integrante B & Vista FXML, controlador, estilos y experiencia de uso & Pruebas de persistencia y defensa \\
-Ambos & Integración, revisión de código, datos de prueba y ensayo & Documentación y entrega \\
+Integrante A & Modelo, validaciones, DAO, base de datos y regla R2 & Pruebas de interfaz y defensa \\
+Integrante B & Vista FXML, controlador, estilos, indicadores I4 y experiencia de uso & Pruebas de persistencia y defensa \\
+Ambos & Integración, revisión de código, datos de prueba, documentación y ensayo & Entrega y defensa \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -606,32 +674,40 @@ Ambos & Integración, revisión de código, datos de prueba y ensayo & Documenta
 \subsection{Hitos}
 
 \begin{itemize}
-  \item Hito 1: caso aprobado, repositorio creado y docente invitado.
-  \item Hito 2: base de datos de dos tablas y modelo orientado a objetos compilando.
+  \item Hito 1: ficha corregida con alcance de tres juegos y variante R2/I4 registrada; repositorio con el docente invitado.
+  \item Hito 2: MER y base de datos de cinco tablas en 3FN; modelo orientado a objetos compilando.
   \item Hito 3: CRUD completo con persistencia y datos de prueba.
-  \item Hito 4: formulario dinámico, búsqueda, filtro y variante implementada.
-  \item Hito 5: pruebas de aceptación, documentación y defensa ensayada.
+  \item Hito 4: R2 e I4 implementados y probados; R1 e I3 retirados.
+  \item Hito 5: pruebas de aceptación, documentación Markdown y LaTeX, y defensa ensayada.
 \end{itemize}
 
 \subsection{Git y entregables}
 
-El repositorio se crea el mismo día en que se recibe el encargo. El docente se incorpora como colaborador y el primer commit contiene la ficha de propuesta. Se utilizan ramas por funcionalidad y mensajes de commit que describen el cambio realizado. La rama principal debe quedar siempre en un estado compilable.
+El repositorio está en \url{https://github.com/martsegura/EFT_POO}. El docente debe figurar como colaborador y la URL debe enviarse por escrito. El historial se construye con commits frecuentes, separados por propósito y en español; la corrección se desarrolla en una rama que luego se integra a \texttt{main}.
 
 \begin{itemize}
-  \item Ramas: modelo, persistencia, interfaz, variante y documentación.
-  \item Commits frecuentes, en español y con un propósito claro.
-  \item README con requisitos, instalación, base de datos y ejecución.
+  \item Commits separados para alcance, retiro de R1/I3, Maven Wrapper, esquema SQL, DAO, R2, pruebas de R2, I4, pruebas de I4, README, MER e informe.
+  \item README con requisitos, instalación, base de datos, ejecución, variantes y datos de prueba.
   \item Script SQL y datos ficticios incluidos en el repositorio.
   \item Sin contraseñas reales ni archivos de configuración personal.
-  \item Etiqueta final \texttt{v1.0-entrega}.
+  \item Etiqueta final \texttt{v1.1-correccion} una vez verificada la entrega.
 \end{itemize}
 
-Los entregables son el repositorio, el script de base de datos, el README, la aplicación ejecutable y la presentación de defensa. La entrega no se considera completa si falta la base de datos o si la aplicación no puede ejecutarse desde una instalación limpia.
+Los entregables son el repositorio, el script de base de datos, el README, el informe en Markdown y LaTeX, la aplicación ejecutable y la presentación de defensa.
 
 % ============================================================
 \section{Pruebas y criterios de aceptación}
 
-Las pruebas se ejecutan sobre una base recién creada y con datos ficticios. Cada caso se repite después de reiniciar la aplicación para comprobar la persistencia. La tabla siguiente resume los casos mínimos.
+Las pruebas se ejecutan sobre una base recién creada con \texttt{scripts/tcgvault\_mysql.sql} y datos ficticios. Cada caso funcional se repite después de reiniciar la aplicación para comprobar la persistencia. Las pruebas unitarias se ejecutan con \texttt{./mvnw test}.
+
+\subsection{Pruebas unitarias}
+
+\begin{itemize}
+  \item \texttt{ReglaLimiteColeccionistaTest}: permite 0 y 2 cartas previas, rechaza 3 con un mensaje que contiene el nombre, el límite y R2, y rechaza cantidades negativas.
+  \item \texttt{IndicadoresCartaTest}: verifica los totales iniciales (6 cartas y \$168.350), el efecto de agregar una carta, editar su precio base y eliminar una carta, y el caso de lista vacía.
+\end{itemize}
+
+\subsection{Casos funcionales}
 
 \begin{longtable}{@{}R{1.3cm}R{5.2cm}R{7.7cm}@{}}
 \caption{Casos de prueba funcionales. Fuente: elaboración propia.}
@@ -649,22 +725,37 @@ ID & Escenario & Resultado esperado \\
 \endfoot
 P01 & Registrar una carta Pokémon con datos válidos & La carta aparece en la tabla con estado Recibida \\
 P02 & Registrar una carta Magic con datos válidos & Se habilitan solo los campos de Magic y se guarda \\
-P03 & Registrar una carta Mitos y Leyendas & Se guarda con raza y tipo; los demás campos quedan nulos \\
-P04 & Registrar una carta One Piece & Se guarda con color y tipo; el precio se calcula con su regla \\
-P05 & Código con formato incorrecto & Se rechaza y se muestra el formato esperado \\
-P06 & Código repetido & Se rechaza y se informa que ya existe \\
-P07 & Precio base fuera de rango & Se rechaza con el rango permitido \\
-P08 & Editar una carta existente & El código y el juego están bloqueados; la tabla se actualiza \\
-P09 & Buscar por código o coleccionista & La tabla se filtra en tiempo real \\
-P10 & Filtrar por juego & Solo se muestran las cartas del juego seleccionado \\
-P11 & Eliminar una carta y cancelar & La carta permanece en la tabla \\
-P12 & Eliminar una carta y confirmar & La carta desaparece y la operación persiste \\
-P13 & Avanzar estado con R1 & Solo se permite el estado siguiente \\
-P14 & Editar o eliminar una carta vendida con R1 & La acción se bloquea con un mensaje \\
-P15 & Cerrar y abrir la aplicación & Los datos se mantienen en MySQL \\
+P03 & Registrar una carta de Mitos y Leyendas & Se guarda con raza y tipo en \texttt{carta\_mitos}; las otras tablas de detalle no reciben filas \\
+P04 & Código con formato incorrecto & Se rechaza y se muestra el formato esperado \\
+P05 & Código repetido & Se rechaza y se informa que ya existe \\
+P06 & Precio base fuera de rango & Se rechaza con el rango permitido \\
+P07 & Editar una carta existente & El código y el juego están bloqueados; la tabla y los indicadores se actualizan \\
+P08 & Buscar por código o coleccionista & La tabla se filtra en tiempo real; los indicadores I4 no cambian \\
+P09 & Eliminar una carta y cancelar & La carta permanece en la tabla y los indicadores no cambian \\
+P10 & Eliminar una carta y confirmar & La carta y su fila de detalle desaparecen; los indicadores disminuyen \\
+P11 & Editar o eliminar una carta vendida & La operación se permite porque R1 no está implementada \\
+P12 & Registrar una carta para Camila Rojas, que ya tiene 3 & Se rechaza con el mensaje de R2 y no se inserta nada \\
+P13 & Registrar una tercera carta para Matías Herrera & Se acepta; los indicadores pasan a 7 cartas y suman el precio de la nueva carta \\
+P14 & Registrar una cuarta carta para Matías Herrera & Se rechaza con el mensaje de R2 \\
+P15 & Reasignar una carta de Fernanda a Camila, que tiene 3 & Se rechaza con el mensaje de R2 y la carta conserva a su dueña \\
+P16 & Editar una carta de Camila sin cambiar de coleccionista & Se acepta, porque la carta editada no cuenta como una adicional \\
+P17 & Eliminar una carta de Camila y luego agregar una nueva & La eliminación libera el cupo y el alta se acepta \\
+P18 & Cerrar y abrir la aplicación & Las cartas, los detalles por juego y los indicadores se mantienen \\
 \end{longtable}
 
-Los criterios de aceptación son los siguientes: que las dos tablas existan y estén relacionadas; que la aplicación compile y se ejecute; que las cuatro subclases calculen precios distintos; que la interfaz común se use en la tabla; que las validaciones impidan datos inválidos; que el CRUD completo funcione; que la búsqueda y el filtro respondan; que la variante asignada esté implementada; y que los datos sobrevivan al reinicio.
+\subsection{Criterios de aceptación}
+
+\begin{itemize}
+  \item Existen las cinco tablas, con las claves y restricciones descritas, y \texttt{carta} no contiene columnas específicas de un juego.
+  \item El MER coincide con el script SQL y con el informe.
+  \item La aplicación compila con \texttt{./mvnw test} y se ejecuta con una base creada desde el script.
+  \item Los tres tipos calculan precios distintos y la interfaz común se usa en la tabla.
+  \item Las validaciones impiden datos inválidos y R2 rechaza la cuarta carta con un mensaje claro.
+  \item I4 muestra siempre 6 cartas y \$168.350 al iniciar con los datos de prueba, y actualiza ambos valores tras cada operación.
+  \item La búsqueda no altera los indicadores y no existe filtro por juego.
+  \item R1 e I3 no se presentan como funcionalidades implementadas.
+  \item Los datos sobreviven al reinicio de la aplicación.
+\end{itemize}
 
 % ============================================================
 \section{Riesgos y mitigación}
@@ -674,31 +765,32 @@ Los criterios de aceptación son los siguientes: que las dos tablas existan y es
 \caption{Riesgos del proyecto y acciones de mitigación. Fuente: elaboración propia.}
 \label{tab:riesgos}
 \small
-\begin{tabularx}{\textwidth}{@{}P{4.2cm}P{2cm}P{1.5cm}L@{}}
+\begin{tabularx}{\textwidth}{@{}P{4.0cm}P{1.8cm}P{1.3cm}L@{}}
 \toprule
 Riesgo & Probabilidad & Impacto & Mitigación \\
 \midrule
-Campos nulos mal utilizados en la tabla única & Media & Alto & Validar por tipo y limpiar los campos que no corresponden \\
-Confusión entre código y juego al editar & Media & Medio & Bloquear ambos campos en edición \\
-Conexión MySQL no disponible & Media & Alto & Probar la conexión el día 1 y documentar la configuración \\
-Alcance ampliado por funciones extra & Alta & Medio & Mantener dos tablas y priorizar RF1 a RF8 \\
-Variante desconocida al planificar & Alta & Medio & Confirmar el sorteo y usar la matriz de variantes \\
-Estilos incompletos al final & Media & Bajo & Reservar la jornada 5 y usar una hoja de estilos simple \\
-Pérdida de datos en la demostración & Baja & Alto & Usar datos ficticios y probar el reinicio antes de defender \\
+Dos altas simultáneas superan R2 & Baja & Alto & Bloqueo de la fila del coleccionista y conteo dentro de la misma transacción \\
+Carta sin fila de detalle o con una fila de otro juego & Baja & Alto & Inserción y actualización de carta y su detalle en una sola transacción; pruebas por los tres juegos \\
+Indicadores calculados sobre la tabla filtrada & Media & Medio & Calcular I4 siempre sobre la lista completa \texttt{todas}, nunca sobre \texttt{filtradas} \\
+Conexión MySQL no disponible & Media & Alto & Probar la conexión temprano y documentar la configuración \\
+Alcance ampliado por variantes no sorteadas & Alta & Medio & Mantener solo R2 e I4; R1 e I3 fueron retirados del código \\
+Plazo reducido por el cronograma de seis días & Alta & Alto & Reservar el domingo 13 y priorizar código, SQL y pruebas antes que el pulido visual \\
+Estilos incompletos al final & Media & Bajo & Usar una hoja de estilos simple y reservar tiempo el lunes 14 \\
+Pérdida de datos en la demostración & Baja & Alto & Usar datos ficticios, probar el reinicio antes de defender y conservar el script SQL \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-El riesgo principal no es técnico, sino de alcance. La tabla única exige disciplina para que cada tipo complete solo sus columnas; si esa disciplina se pierde, aparecen datos incoherentes que son difíciles de explicar en la defensa. La revisión cruzada y las pruebas por tipo reducen ese riesgo.
+El riesgo principal no es técnico, sino de alcance y de tiempo. La tabla por tipo exige disciplina para escribir siempre la fila de detalle correcta; el DAO lo resuelve con una transacción común y pruebas por cada juego. La revisión cruzada y los datos de prueba permiten defender el modelo sin recorrer una estructura innecesariamente grande.
 
 % ============================================================
 \section{Conclusiones}
 
-El caso de TCG Vault permite construir una solución acotada, pero suficientemente completa para evidenciar los contenidos del módulo. La clase abstracta \texttt{Carta} y sus cuatro subclases resuelven la diversidad de juegos sin duplicar la estructura común. El cálculo del precio de venta sugerido obliga a usar polimorfismo y a probar cada regla por separado. La interfaz \texttt{Etiquetable} aporta un contrato común que se utiliza en la tabla y evita condicionales dispersos en la vista.
+El caso de TCG Vault permite construir una solución acotada, pero suficientemente completa para evidenciar los contenidos del módulo. La clase abstracta \texttt{Carta} y sus tres subclases resuelven la diversidad de juegos sin duplicar la estructura común. El cálculo del precio de venta sugerido obliga a usar polimorfismo y a probar cada regla por separado. La interfaz \texttt{Etiquetable} aporta un contrato común que se utiliza en la tabla y el formulario.
 
-La decisión de trabajar con dos tablas simplifica la persistencia y reduce el tiempo de implementación. La tabla coleccionista cumple la relación uno a muchos y la tabla carta concentra los datos comunes y los atributos propios de cada juego. Esta estrategia exige disciplina en la validación de los campos nulos, pero permite explicar el modelo con claridad y defenderlo sin recorrer una estructura innecesariamente grande.
+El esquema de cinco tablas normalizado a 3FN reemplaza la decisión anterior de dos tablas, que se apoyaba en una condición inexistente del enunciado. La entidad relacionada sigue en \texttt{coleccionista}, los datos comunes en \texttt{carta} y los atributos propios de cada juego en \texttt{carta\_pokemon}, \texttt{carta\_magic} y \texttt{carta\_mitos}. El MER y el script SQL reflejan la misma estructura, sin columnas específicas con nulos en la tabla común.
 
-La planificación de ocho jornadas distribuye el trabajo en hitos verificables. El proyecto prioriza el modelo, la persistencia y el CRUD antes que los detalles visuales. La aplicación resultante no pretende reemplazar un sistema comercial completo; su valor está en ordenar el registro de cartas, separar los juegos, conservar la relación con el coleccionista y ofrecer un precio de venta comprensible. Esa delimitación es coherente con el plazo de la evaluación y con la idea de resolver bien un caso pequeño antes que uno amplio e incompleto.
+La variante sorteada R2 e I4 se implementa de forma verificable: R2 se aplica en una transacción con bloqueo y un mensaje que explica el motivo, e I4 mantiene visibles la cantidad y la suma del precio calculado sobre todas las cartas. R1 e I3 se retiraron para no ampliar el alcance, y el cronograma se ajustó al plazo real de seis días. La aplicación resultante no pretende reemplazar un sistema comercial completo; su valor está en ordenar el registro de cartas, conservar la relación con el coleccionista y ofrecer un precio de venta comprensible.
 
 % ============================================================
 \section{Referencias}
@@ -730,7 +822,6 @@ RUT & Nombre & Teléfono & Correo \\
 12.345.678-9 & Camila Rojas & 912345678 & camila.rojas@correo.cl \\
 9.876.543-2 & Matías Herrera & 923456789 & matias.herrera@correo.cl \\
 15.432.109-8 & Fernanda Soto & 934567890 & fernanda.soto@correo.cl \\
-18.765.432-1 & Diego Salazar & 945678901 & diego.salazar@correo.cl \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -741,42 +832,49 @@ RUT & Nombre & Teléfono & Correo \\
 \label{tab:cartas}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}p{2.2cm}p{4.3cm}p{2.7cm}p{2.3cm}p{2.3cm}p{2.1cm}p{2.2cm}p{3.2cm}@{}}
+\begin{tabular}{@{}p{1.8cm}p{3.4cm}p{2.4cm}p{2.6cm}p{1.9cm}p{1.7cm}p{1.8cm}p{2.4cm}r@{}}
 \toprule
-Código & Nombre & Juego & Rareza & Condición & Precio base & Estado & Coleccionista \\
+Código & Nombre & Juego & Datos propios & Rareza & Condición & Precio base & Estado & Precio calculado \\
 \midrule
-PKM-0001 & Dragón de Ceniza & Pokémon & Ultra rara & Near Mint & \$45.000 & Recibida & Camila Rojas \\
-PKM-0002 & Semilla Solar & Pokémon & Rara & Excelente & \$12.000 & En vitrina & Camila Rojas \\
-MTG-0001 & Guardián del Alba & Magic & Rara & Near Mint & \$30.000 & En vitrina & Matías Herrera \\
-MTG-0002 & Ritual de Sombras & Magic & Poco común & Buena & \$8.000 & Recibida & Matías Herrera \\
-MYL-0001 & Wyrm de la Cordillera & Mitos y Leyendas & Ultra rara & Excelente & \$22.000 & Recibida & Fernanda Soto \\
-MYL-0002 & Tótem del Valle & Mitos y Leyendas & Común & Buena & \$4.000 & En vitrina & Fernanda Soto \\
-OPC-0001 & Capitán de la Niebla & One Piece & Secreta & Near Mint & \$60.000 & Recibida & Diego Salazar \\
-OPC-0002 & Espadachín del Mar & One Piece & Rara & Excelente & \$15.000 & Vendida & Diego Salazar \\
+PKM-0001 & Dragón de Ceniza & Pokémon & Dragón; Evolución & Ultra rara & Near Mint & \$45.000 & Recibida & \$65.250 \\
+PKM-0002 & Semilla Solar & Pokémon & Planta; Básica & Rara & Excelente & \$12.000 & En vitrina & \$16.200 \\
+MTG-0001 & Guardián del Alba & Magic & Blanco; Criatura & Rara & Near Mint & \$30.000 & En vitrina & \$42.000 \\
+MTG-0002 & Ritual de Sombras & Magic & Negro; Conjuro & Poco común & Buena & \$8.000 & Recibida & \$10.400 \\
+MYL-0001 & Wyrm de la Cordillera & Mitos y Leyendas & Dragón; Aliado & Ultra rara & Excelente & \$22.000 & Recibida & \$29.500 \\
+MYL-0002 & Tótem del Valle & Mitos y Leyendas & Humano; Tótem & Común & Buena & \$4.000 & Vendida & \$5.000 \\
 \bottomrule
 \end{tabular}
 \end{sidewaystable}
+
+\noindent\textbf{Resumen para I4:} 6 cartas registradas; suma de precios calculados = \$65.250 + \$16.200 + \$42.000 + \$10.400 + \$29.500 + \$5.000 = \textbf{\$168.350}.
+
+\noindent\textbf{Conteo por coleccionista para R2:} Camila Rojas 3 (en el límite), Matías Herrera 2 (puede recibir una más), Fernanda Soto 1.
 
 \clearpage
 \section*{Anexo B. Checklist de entrega}
 \addcontentsline{toc}{section}{Anexo B. Checklist de entrega}
 
 \begin{itemize}[label=$\square$]
-  \item Caso de negocio aprobado por escrito.
-  \item Repositorio creado con el docente como colaborador.
-  \item Script SQL de dos tablas y datos ficticios incluido.
-  \item Clase abstracta \texttt{Carta} y cuatro subclases implementadas.
-  \item Interfaz \texttt{Etiquetable} implementada por los cuatro tipos.
+  \item Caso de negocio corregido y acotado a tres juegos.
+  \item Ficha con la variante sorteada R2 e I4 y límite R2 de 3 cartas.
+  \item Ficha sin la indicación «variante considerada R1 e I3».
+  \item Esquema sin límite artificial de tablas, normalizado a 3FN y con MER.
+  \item Script SQL de cinco tablas y datos ficticios incluido.
+  \item Clase abstracta \texttt{Carta} y tres subclases implementadas.
+  \item Interfaz \texttt{Etiquetable} implementada por los tres tipos.
   \item Cálculo de precio distinto por juego y probado.
   \item Relación coleccionista 1:N carta funcionando.
   \item Código único, con formato y bloqueado en edición.
   \item Estados Recibida, En vitrina y Vendida en orden.
   \item Validaciones y mensajes de error claros.
   \item RF1 a RF8 demostrables.
-  \item Variante R1/I3 implementada o reemplazada por la sorteada.
-  \item Persistencia comprobada al cerrar y abrir la aplicación.
-  \item Hoja de estilos propia aplicada a toda la interfaz.
-  \item README con instalación, base de datos y ejecución.
+  \item R2 implementada y probada con la cuarta carta rechazada.
+  \item I4 implementado con cantidad y suma actualizadas después de cada operación.
+  \item R1 e I3 retirados de la aplicación y de la documentación.
+  \item Cronograma ajustado del 11 al 16 de diciembre.
+  \item README con instalación, base de datos, ejecución y datos de prueba.
+  \item Informe en Markdown y en LaTeX consistentes.
+  \item Repositorio con el docente invitado como colaborador y URL enviada.
   \item Defensa ensayada con datos ficticios.
 \end{itemize}
 
