@@ -210,7 +210,7 @@ public class MainController {
         boolean mostrar = !panelRegistro.isVisible();
         panelRegistro.setVisible(mostrar);
         panelRegistro.setManaged(mostrar);
-        btnToggleRegistro.setText(mostrar ? "-" : "+");
+        btnToggleRegistro.setText(mostrar ? "Cerrar registro" : "Agregar carta");
     }
 
     @FXML

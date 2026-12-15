@@ -243,8 +243,8 @@
         <!-- Tabla -->
         <VBox spacing="8" HBox.hgrow="ALWAYS">
             <HBox spacing="10" styleClass="indicadores">
-                <Button fx:id="btnToggleRegistro" text="+" onAction="#onToggleRegistro"
-                        styleClass="toggle-panel" minWidth="34" prefWidth="34" maxWidth="34"
+                <Button fx:id="btnToggleRegistro" text="Agregar carta" onAction="#onToggleRegistro"
+                        styleClass="toggle-panel"
                         accessibleText="Mostrar u ocultar el registro de cartas y coleccionistas"/>
                 <Label fx:id="lblCantidadCartas" text="Cartas registradas: 0"
                        styleClass="indicador" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
