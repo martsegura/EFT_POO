@@ -8,8 +8,7 @@ public enum Juego {
 
     POKEMON("PKM", "Pokémon"),
     MAGIC("MTG", "Magic"),
-    MITOS("MYL", "Mitos y Leyendas"),
-    ONE_PIECE("OPC", "One Piece");
+    MITOS("MYL", "Mitos y Leyendas");
 
     private final String prefijo;
     private final String nombre;

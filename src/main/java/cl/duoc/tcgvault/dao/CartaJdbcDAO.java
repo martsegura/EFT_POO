@@ -4,7 +4,6 @@ import cl.duoc.tcgvault.conexion.ConexionBD;
 import cl.duoc.tcgvault.model.Carta;
 import cl.duoc.tcgvault.model.CartaMagic;
 import cl.duoc.tcgvault.model.CartaMitos;
-import cl.duoc.tcgvault.model.CartaOnePiece;
 import cl.duoc.tcgvault.model.CartaPokemon;
 import cl.duoc.tcgvault.model.Coleccionista;
 import cl.duoc.tcgvault.model.Condicion;
@@ -164,10 +163,6 @@ public class CartaJdbcDAO implements CartaDAO {
                 ps.setString(14, mitos.getRazaMitos().toString());
                 ps.setString(15, mitos.getTipoMitos().toString());
             }
-            case CartaOnePiece onePiece -> {
-                ps.setString(16, onePiece.getColorOnePiece().toString());
-                ps.setString(17, onePiece.getTipoOnePiece().toString());
-            }
             default -> {
             }
         }
@@ -206,10 +201,6 @@ public class CartaJdbcDAO implements CartaDAO {
                     fechaIngreso, estado, coleccionista,
                     EnumUtil.desdeTexto(CartaMitos.RazaMitos.class, rs.getString("raza_mitos")),
                     EnumUtil.desdeTexto(CartaMitos.TipoMitos.class, rs.getString("tipo_mitos")));
-            case ONE_PIECE -> new CartaOnePiece(codigo, nombre, rareza, condicion, precioBase,
-                    fechaIngreso, estado, coleccionista,
-                    EnumUtil.desdeTexto(CartaOnePiece.ColorOnePiece.class, rs.getString("color_one_piece")),
-                    EnumUtil.desdeTexto(CartaOnePiece.TipoOnePiece.class, rs.getString("tipo_one_piece")));
         };
         carta.setId(rs.getInt("id"));
         return carta;

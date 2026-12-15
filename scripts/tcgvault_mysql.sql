@@ -54,7 +54,7 @@ CREATE TABLE carta (
     CONSTRAINT fk_carta_coleccionista FOREIGN KEY (coleccionista_id)
         REFERENCES coleccionista (id) ON DELETE RESTRICT,
     CONSTRAINT ck_carta_nombre CHECK (CHAR_LENGTH(nombre) BETWEEN 2 AND 80),
-    CONSTRAINT ck_carta_juego CHECK (juego IN ('PKM', 'MTG', 'MYL', 'OPC')),
+    CONSTRAINT ck_carta_juego CHECK (juego IN ('PKM', 'MTG', 'MYL')),
     CONSTRAINT ck_carta_rareza CHECK (rareza IN ('Común', 'Poco común', 'Rara', 'Ultra rara', 'Secreta')),
     CONSTRAINT ck_carta_condicion CHECK (condicion IN ('Mint', 'Near Mint', 'Excelente', 'Buena', 'Jugada')),
     CONSTRAINT ck_carta_precio CHECK (precio_base BETWEEN 1000 AND 10000000),
@@ -67,8 +67,7 @@ CREATE TABLE carta (
 INSERT INTO coleccionista (id, rut, nombre, telefono, correo) VALUES
     (1, '12.345.678-9', 'Camila Rojas',   '912345678', 'camila.rojas@correo.cl'),
     (2, '9.876.543-2',  'Matías Herrera', '923456789', 'matias.herrera@correo.cl'),
-    (3, '15.432.109-8', 'Fernanda Soto',  '934567890', 'fernanda.soto@correo.cl'),
-    (4, '18.765.432-1', 'Diego Salazar',  '945678901', 'diego.salazar@correo.cl');
+    (3, '15.432.109-8', 'Fernanda Soto',  '934567890', 'fernanda.soto@correo.cl');
 
 INSERT INTO carta (id, codigo, nombre, juego, rareza, condicion, precio_base,
                    fecha_ingreso, estado, coleccionista_id, tipo_pokemon, etapa_pokemon,
@@ -76,10 +75,8 @@ INSERT INTO carta (id, codigo, nombre, juego, rareza, condicion, precio_base,
                    color_one_piece, tipo_one_piece) VALUES
     (1, 'PKM-0001', 'Dragón de Ceniza',      'PKM', 'Ultra rara', 'Near Mint', 45000, '2025-05-12', 'RECIBIDA',   1, 'Dragón',  'Evolución', NULL, NULL, NULL, NULL, NULL, NULL),
     (2, 'PKM-0002', 'Semilla Solar',         'PKM', 'Rara',       'Excelente', 12000, '2025-05-18', 'EN_VITRINA', 1, 'Planta',  'Básica',    NULL, NULL, NULL, NULL, NULL, NULL),
-    (3, 'MTG-0001', 'Guardián del Alba',     'MTG', 'Rara',       'Near Mint', 30000, '2025-06-02', 'EN_VITRINA', 2, NULL, NULL, 'Blanco', 'Criatura', NULL, NULL, NULL, NULL),
+    (3, 'MTG-0001', 'Guardián del Alba',     'MTG', 'Rara',       'Near Mint', 30000, '2025-06-02', 'EN_VITRINA', 1, NULL, NULL, 'Blanco', 'Criatura', NULL, NULL, NULL, NULL),
     (4, 'MTG-0002', 'Ritual de Sombras',     'MTG', 'Poco común', 'Buena',      8000, '2025-06-09', 'RECIBIDA',   2, NULL, NULL, 'Negro', 'Conjuro',  NULL, NULL, NULL, NULL),
-    (5, 'MYL-0001', 'Wyrm de la Cordillera', 'MYL', 'Ultra rara', 'Excelente', 22000, '2025-06-15', 'RECIBIDA',   3, NULL, NULL, NULL, NULL, 'Dragón', 'Aliado', NULL, NULL),
-    (6, 'MYL-0002', 'Tótem del Valle',       'MYL', 'Común',      'Buena',      4000, '2025-06-21', 'EN_VITRINA', 3, NULL, NULL, NULL, NULL, 'Humano', 'Tótem',  NULL, NULL),
-    (7, 'OPC-0001', 'Capitán de la Niebla',  'OPC', 'Secreta',    'Near Mint', 60000, '2025-07-03', 'RECIBIDA',   4, NULL, NULL, NULL, NULL, NULL, NULL, 'Azul',  'Líder'),
-    (8, 'OPC-0002', 'Espadachín del Mar',    'OPC', 'Rara',       'Excelente', 15000, '2025-07-10', 'VENDIDA',    4, NULL, NULL, NULL, NULL, NULL, NULL, 'Verde', 'Personaje');
+    (5, 'MYL-0001', 'Wyrm de la Cordillera', 'MYL', 'Ultra rara', 'Excelente', 22000, '2025-06-15', 'RECIBIDA',   2, NULL, NULL, NULL, NULL, 'Dragón', 'Aliado', NULL, NULL),
+    (6, 'MYL-0002', 'Tótem del Valle',       'MYL', 'Común',      'Buena',      4000, '2025-06-21', 'VENDIDA',    3, NULL, NULL, NULL, NULL, 'Humano', 'Tótem',  NULL, NULL);
 

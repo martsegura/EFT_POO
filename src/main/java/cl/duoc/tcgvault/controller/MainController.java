@@ -8,7 +8,6 @@ import cl.duoc.tcgvault.dao.PersistenciaException;
 import cl.duoc.tcgvault.model.Carta;
 import cl.duoc.tcgvault.model.CartaMagic;
 import cl.duoc.tcgvault.model.CartaMitos;
-import cl.duoc.tcgvault.model.CartaOnePiece;
 import cl.duoc.tcgvault.model.CartaPokemon;
 import cl.duoc.tcgvault.model.Coleccionista;
 import cl.duoc.tcgvault.model.Condicion;
@@ -80,10 +79,6 @@ public class MainController {
     @FXML private ComboBox<CartaMitos.RazaMitos> cbRazaMitos;
     @FXML private ComboBox<CartaMitos.TipoMitos> cbTipoMitos;
 
-    @FXML private VBox panelOnePiece;
-    @FXML private ComboBox<CartaOnePiece.ColorOnePiece> cbColorOnePiece;
-    @FXML private ComboBox<CartaOnePiece.TipoOnePiece> cbTipoOnePiece;
-
     @FXML private TextField txtBuscar;
     @FXML private ComboBox<String> cbFiltroJuego;
 
@@ -125,8 +120,6 @@ public class MainController {
         cbTipoMagic.setItems(FXCollections.observableArrayList(CartaMagic.TipoMagic.values()));
         cbRazaMitos.setItems(FXCollections.observableArrayList(CartaMitos.RazaMitos.values()));
         cbTipoMitos.setItems(FXCollections.observableArrayList(CartaMitos.TipoMitos.values()));
-        cbColorOnePiece.setItems(FXCollections.observableArrayList(CartaOnePiece.ColorOnePiece.values()));
-        cbTipoOnePiece.setItems(FXCollections.observableArrayList(CartaOnePiece.TipoOnePiece.values()));
 
         List<String> filtros = new ArrayList<>();
         filtros.add("Todos");
@@ -166,8 +159,6 @@ public class MainController {
         cbTipoMagic.valueProperty().addListener((obs, anterior, actual) -> actualizarVistaPrevia());
         cbRazaMitos.valueProperty().addListener((obs, anterior, actual) -> actualizarVistaPrevia());
         cbTipoMitos.valueProperty().addListener((obs, anterior, actual) -> actualizarVistaPrevia());
-        cbColorOnePiece.valueProperty().addListener((obs, anterior, actual) -> actualizarVistaPrevia());
-        cbTipoOnePiece.valueProperty().addListener((obs, anterior, actual) -> actualizarVistaPrevia());
 
         tabla.getSelectionModel().selectedItemProperty().addListener((obs, anterior, actual) -> {
             boolean vendida = actual != null && actual.getEstado() == EstadoCarta.VENDIDA;
@@ -273,9 +264,6 @@ public class MainController {
             } else if (seleccionada instanceof CartaMitos mitos) {
                 cbRazaMitos.setValue(mitos.getRazaMitos());
                 cbTipoMitos.setValue(mitos.getTipoMitos());
-            } else if (seleccionada instanceof CartaOnePiece onePiece) {
-                cbColorOnePiece.setValue(onePiece.getColorOnePiece());
-                cbTipoOnePiece.setValue(onePiece.getTipoOnePiece());
             }
         } finally {
             cargandoFormulario = false;
@@ -418,9 +406,6 @@ public class MainController {
             case MITOS -> new CartaMitos(codigo, nombre, rareza, condicion, precioBase,
                     fechaIngreso, estado, coleccionista,
                     cbRazaMitos.getValue(), cbTipoMitos.getValue());
-            case ONE_PIECE -> new CartaOnePiece(codigo, nombre, rareza, condicion, precioBase,
-                    fechaIngreso, estado, coleccionista,
-                    cbColorOnePiece.getValue(), cbTipoOnePiece.getValue());
         };
     }
 
@@ -460,8 +445,6 @@ public class MainController {
         panelMagic.setManaged(juego == Juego.MAGIC);
         panelMitos.setVisible(juego == Juego.MITOS);
         panelMitos.setManaged(juego == Juego.MITOS);
-        panelOnePiece.setVisible(juego == Juego.ONE_PIECE);
-        panelOnePiece.setManaged(juego == Juego.ONE_PIECE);
         txtCodigo.setPromptText(juego == null ? "Ej: PKM-0001" : "Ej: " + juego.getPrefijo() + "-0001");
         actualizarVistaPrevia();
     }
@@ -482,8 +465,6 @@ public class MainController {
                     cbColorMagic.getValue(), cbTipoMagic.getValue());
             case MITOS -> CartaMitos.generarEtiqueta(
                     cbRazaMitos.getValue(), cbTipoMitos.getValue());
-            case ONE_PIECE -> CartaOnePiece.generarEtiqueta(
-                    cbColorOnePiece.getValue(), cbTipoOnePiece.getValue());
         };
         lblVistaPrevia.setText(texto);
     }
@@ -547,8 +528,6 @@ public class MainController {
         cbTipoMagic.setValue(null);
         cbRazaMitos.setValue(null);
         cbTipoMitos.setValue(null);
-        cbColorOnePiece.setValue(null);
-        cbTipoOnePiece.setValue(null);
     }
 
     private void limpiarFormulario() {
