@@ -488,7 +488,7 @@ Las reglas se concentran en el modelo, el DAO y el controlador. El modelo proteg
 
 ### 9.2 Variantes excluidas
 
-Las siguientes variantes no fueron sorteadas y no se implementan: R1 (avance de estado), R3 (capacidad por juego), R4 (descuento por cantidad), I1 (tema), I2 (estado visible con colores por fila) e I3 (filtro por juego). En particular, R3 e I3 no son obligatorias; el filtro por juego se retiró de la interfaz y R1 se retiró del controlador, del modelo y de la documentación. La versión anterior de la ficha indicaba «variante considerada R1 e I3»; esa indicación fue eliminada y reemplazada por la variante sorteada R2 e I4.
+Las siguientes variantes no fueron sorteadas y no se implementan: R1 (avance de estado), R3 (capacidad por juego), R4 (descuento por cantidad), I1 (tema), I2 (estado visible con colores por fila) e I3 (filtro por juego). En particular, R3 e I3 no son obligatorias; el filtro por juego se retiró de la interfaz y R1 se retiró del controlador, del modelo y de la documentación. La ficha anterior nombraba otras variantes; esa indicación fue eliminada y reemplazada por la variante sorteada R2 e I4.
 
 El equipo no debe implementar todas las variantes: hacerlo amplía el alcance y resta tiempo a las pruebas de los requisitos obligatorios.
 
@@ -658,7 +658,7 @@ Los siguientes registros permiten probar la aplicación sin utilizar datos perso
 
 - [x] Caso de negocio corregido y acotado a tres juegos.
 - [x] Ficha con la variante sorteada R2 e I4 y límite R2 de 3 cartas.
-- [x] Ficha sin la indicación «variante considerada R1 e I3».
+- [x] Ficha sin la indicación anterior sobre otras variantes; registra R2 e I4.
 - [x] Esquema sin límite artificial de tablas, normalizado a 3FN y con MER.
 - [x] Script SQL de cinco tablas y datos ficticios incluido.
 - [x] Clase abstracta `Carta` y tres subclases implementadas.
