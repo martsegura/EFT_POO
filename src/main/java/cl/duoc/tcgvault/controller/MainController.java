@@ -81,6 +81,8 @@ public class MainController {
     @FXML private ComboBox<CartaMitos.RazaMitos> cbRazaMitos;
     @FXML private ComboBox<CartaMitos.TipoMitos> cbTipoMitos;
 
+    @FXML private Button btnTogglePanelDerecho;
+    @FXML private VBox panelDerecho;
     @FXML private TextField txtBuscar;
     @FXML private Label lblCantidadCartas;
     @FXML private Label lblValorTotal;
@@ -201,6 +203,14 @@ public class MainController {
         } catch (PersistenciaException e) {
             mostrarError(e.getMessage());
         }
+    }
+
+    @FXML
+    private void onTogglePanelDerecho() {
+        boolean mostrar = !panelDerecho.isVisible();
+        panelDerecho.setVisible(mostrar);
+        panelDerecho.setManaged(mostrar);
+        btnTogglePanelDerecho.setText(mostrar ? "-" : "+");
     }
 
     @FXML
