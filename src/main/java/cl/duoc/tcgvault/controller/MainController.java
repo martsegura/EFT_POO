@@ -306,6 +306,7 @@ public class MainController {
         }
 
         actualizarPanelesJuego();
+        mostrarFormularioCarta();
         btnRegistrar.setText("Guardar cambios");
         btnCancelar.setDisable(false);
         txtNombre.requestFocus();
