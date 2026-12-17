@@ -14,6 +14,12 @@ import java.util.Locale;
  */
 public abstract class Carta implements Etiquetable {
 
+    private static final int NOMBRE_MIN = 2;
+    private static final int NOMBRE_MAX = 80;
+    private static final int PRECIO_BASE_MIN = 1_000;
+    private static final int PRECIO_BASE_MAX = 10_000_000;
+    private static final String SUFIJO_CODIGO_REGEX = "-\\d{4}";
+
     private int id;
     private final String codigo;
     private final Juego juego;

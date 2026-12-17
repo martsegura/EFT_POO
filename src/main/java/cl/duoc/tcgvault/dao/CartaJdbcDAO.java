@@ -237,65 +237,79 @@ public class CartaJdbcDAO implements CartaDAO {
 
     private void insertarDetalle(Connection con, int cartaId, Carta carta) throws SQLException {
         switch (carta) {
-            case CartaPokemon pokemon -> {
-                try (PreparedStatement ps = con.prepareStatement(SQL_INSERTAR_POKEMON)) {
-                    ps.setInt(1, cartaId);
-                    ps.setString(2, pokemon.getTipoPokemon().toString());
-                    ps.setString(3, pokemon.getEtapa().toString());
-                    ps.executeUpdate();
-                }
-            }
-            case CartaMagic magic -> {
-                try (PreparedStatement ps = con.prepareStatement(SQL_INSERTAR_MAGIC)) {
-                    ps.setInt(1, cartaId);
-                    ps.setString(2, magic.getColorMagic().toString());
-                    ps.setString(3, magic.getTipoMagic().toString());
-                    ps.executeUpdate();
-                }
-            }
-            case CartaMitos mitos -> {
-                try (PreparedStatement ps = con.prepareStatement(SQL_INSERTAR_MITOS)) {
-                    ps.setInt(1, cartaId);
-                    ps.setString(2, mitos.getRazaMitos().toString());
-                    ps.setString(3, mitos.getTipoMitos().toString());
-                    ps.executeUpdate();
-                }
-            }
+            case CartaPokemon pokemon -> insertarDetallePokemon(con, cartaId, pokemon);
+            case CartaMagic magic -> insertarDetalleMagic(con, cartaId, magic);
+            case CartaMitos mitos -> insertarDetalleMitos(con, cartaId, mitos);
             default -> throw new SQLException("Tipo de carta no reconocido.");
         }
     }
 
-    private void actualizarDetalle(Connection con, Carta carta) throws SQLException {
-        int filas;
-        switch (carta) {
-            case CartaPokemon pokemon -> {
-                try (PreparedStatement ps = con.prepareStatement(SQL_ACTUALIZAR_POKEMON)) {
-                    ps.setString(1, pokemon.getTipoPokemon().toString());
-                    ps.setString(2, pokemon.getEtapa().toString());
-                    ps.setInt(3, carta.getId());
-                    filas = ps.executeUpdate();
-                }
-            }
-            case CartaMagic magic -> {
-                try (PreparedStatement ps = con.prepareStatement(SQL_ACTUALIZAR_MAGIC)) {
-                    ps.setString(1, magic.getColorMagic().toString());
-                    ps.setString(2, magic.getTipoMagic().toString());
-                    ps.setInt(3, carta.getId());
-                    filas = ps.executeUpdate();
-                }
-            }
-            case CartaMitos mitos -> {
-                try (PreparedStatement ps = con.prepareStatement(SQL_ACTUALIZAR_MITOS)) {
-                    ps.setString(1, mitos.getRazaMitos().toString());
-                    ps.setString(2, mitos.getTipoMitos().toString());
-                    ps.setInt(3, carta.getId());
-                    filas = ps.executeUpdate();
-                }
-            }
-            default -> throw new SQLException("Tipo de carta no reconocido.");
+    private void insertarDetallePokemon(Connection con, int cartaId, CartaPokemon pokemon)
+            throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(SQL_INSERTAR_POKEMON)) {
+            ps.setInt(1, cartaId);
+            ps.setString(2, pokemon.getTipoPokemon().toString());
+            ps.setString(3, pokemon.getEtapa().toString());
+            ps.executeUpdate();
         }
+    }
+
+    private void insertarDetalleMagic(Connection con, int cartaId, CartaMagic magic)
+            throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(SQL_INSERTAR_MAGIC)) {
+            ps.setInt(1, cartaId);
+            ps.setString(2, magic.getColorMagic().toString());
+            ps.setString(3, magic.getTipoMagic().toString());
+            ps.executeUpdate();
+        }
+    }
+
+    private void insertarDetalleMitos(Connection con, int cartaId, CartaMitos mitos)
+            throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(SQL_INSERTAR_MITOS)) {
+            ps.setInt(1, cartaId);
+            ps.setString(2, mitos.getRazaMitos().toString());
+            ps.setString(3, mitos.getTipoMitos().toString());
+            ps.executeUpdate();
+        }
+    }
+
+    private void actualizarDetalle(Connection con, Carta carta) throws SQLException {
+        int filas = switch (carta) {
+            case CartaPokemon pokemon -> actualizarDetallePokemon(con, pokemon);
+            case CartaMagic magic -> actualizarDetalleMagic(con, magic);
+            case CartaMitos mitos -> actualizarDetalleMitos(con, mitos);
+            default -> throw new SQLException("Tipo de carta no reconocido.");
+        };
         if (filas == 0) {
             throw new SQLException("La carta no tiene su fila de detalle por juego.");
+        }
+    }
+
+    private int actualizarDetallePokemon(Connection con, CartaPokemon pokemon) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(SQL_ACTUALIZAR_POKEMON)) {
+            ps.setString(1, pokemon.getTipoPokemon().toString());
+            ps.setString(2, pokemon.getEtapa().toString());
+            ps.setInt(3, pokemon.getId());
+            return ps.executeUpdate();
+        }
+    }
+
+    private int actualizarDetalleMagic(Connection con, CartaMagic magic) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(SQL_ACTUALIZAR_MAGIC)) {
+            ps.setString(1, magic.getColorMagic().toString());
+            ps.setString(2, magic.getTipoMagic().toString());
+            ps.setInt(3, magic.getId());
+            return ps.executeUpdate();
+        }
+    }
+
+    private int actualizarDetalleMitos(Connection con, CartaMitos mitos) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(SQL_ACTUALIZAR_MITOS)) {
+            ps.setString(1, mitos.getRazaMitos().toString());
+            ps.setString(2, mitos.getTipoMitos().toString());
+            ps.setInt(3, mitos.getId());
+            return ps.executeUpdate();
         }
     }
 
@@ -316,12 +330,7 @@ public class CartaJdbcDAO implements CartaDAO {
     private Carta mapear(ResultSet rs) throws SQLException {
         try {
             Juego juego = Juego.desdeCodigo(rs.getString("juego"));
-            Coleccionista coleccionista = new Coleccionista(
-                    rs.getInt("coleccionista_id"),
-                    rs.getString("col_rut"),
-                    rs.getString("col_nombre"),
-                    rs.getString("col_telefono"),
-                    rs.getString("col_correo"));
+            Coleccionista coleccionista = mapearColeccionista(rs);
 
             String codigo = rs.getString("codigo");
             String nombre = rs.getString("nombre");
@@ -350,5 +359,14 @@ public class CartaJdbcDAO implements CartaDAO {
         } catch (IllegalArgumentException e) {
             throw new SQLException("Una carta tiene datos incompletos o inválidos en la base.", e);
         }
+    }
+
+    private static Coleccionista mapearColeccionista(ResultSet rs) throws SQLException {
+        return new Coleccionista(
+                rs.getInt("coleccionista_id"),
+                rs.getString("col_rut"),
+                rs.getString("col_nombre"),
+                rs.getString("col_telefono"),
+                rs.getString("col_correo"));
     }
 }

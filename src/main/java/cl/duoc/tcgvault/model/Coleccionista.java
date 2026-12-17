@@ -11,6 +11,8 @@ public class Coleccionista {
     private static final Pattern FORMATO_RUT = Pattern.compile("\\d{1,2}\\.\\d{3}\\.\\d{3}-[\\dKk]");
     private static final Pattern FORMATO_TELEFONO = Pattern.compile("\\d{9}");
     private static final Pattern FORMATO_CORREO = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+    private static final int NOMBRE_MIN = 3;
+    private static final int NOMBRE_MAX = 60;
 
     private int id;
     private String rut;
@@ -62,7 +64,7 @@ public class Coleccionista {
 
     public void setNombre(String nombre) {
         String limpio = nombre == null ? "" : nombre.trim();
-        if (limpio.length() < 3 || limpio.length() > 60) {
+        if (limpio.length() < NOMBRE_MIN || limpio.length() > NOMBRE_MAX) {
             throw new IllegalArgumentException("El nombre del coleccionista debe tener entre 3 y 60 caracteres.");
         }
         this.nombre = limpio;
