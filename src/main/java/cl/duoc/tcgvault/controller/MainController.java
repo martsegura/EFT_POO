@@ -295,45 +295,52 @@ public class MainController {
             return;
         }
 
-        cartaEnEdicion = seleccionada;
+        cargarCartaEnFormulario(seleccionada);
+        activarModoEdicion(seleccionada);
+    }
+
+    private void cargarCartaEnFormulario(Carta carta) {
+        cartaEnEdicion = carta;
         cargandoFormulario = true;
         try {
-            cbJuego.setValue(seleccionada.getJuego());
+            cbJuego.setValue(carta.getJuego());
             cbJuego.setDisable(true);
-            txtCodigo.setText(seleccionada.getCodigo());
+            txtCodigo.setText(carta.getCodigo());
             txtCodigo.setDisable(true);
-            txtNombre.setText(seleccionada.getNombre());
-            cbRareza.setValue(seleccionada.getRareza());
-            cbCondicion.setValue(seleccionada.getCondicion());
-            txtPrecio.setText(String.valueOf(seleccionada.getPrecioBase()));
-            dpFechaIngreso.setValue(seleccionada.getFechaIngreso());
+            txtNombre.setText(carta.getNombre());
+            cbRareza.setValue(carta.getRareza());
+            cbCondicion.setValue(carta.getCondicion());
+            txtPrecio.setText(String.valueOf(carta.getPrecioBase()));
+            dpFechaIngreso.setValue(carta.getFechaIngreso());
             cbColeccionista.setValue(null);
-            seleccionarColeccionista(seleccionada.getColeccionista().getId());
+            seleccionarColeccionista(carta.getColeccionista().getId());
 
             cbEstado.setItems(FXCollections.observableArrayList(EstadoCarta.values()));
-            cbEstado.setValue(seleccionada.getEstado());
+            cbEstado.setValue(carta.getEstado());
             cbEstado.setDisable(false);
 
-            if (seleccionada instanceof CartaPokemon pokemon) {
+            if (carta instanceof CartaPokemon pokemon) {
                 cbTipoPokemon.setValue(pokemon.getTipoPokemon());
                 cbEtapaPokemon.setValue(pokemon.getEtapa());
-            } else if (seleccionada instanceof CartaMagic magic) {
+            } else if (carta instanceof CartaMagic magic) {
                 cbColorMagic.setValue(magic.getColorMagic());
                 cbTipoMagic.setValue(magic.getTipoMagic());
-            } else if (seleccionada instanceof CartaMitos mitos) {
+            } else if (carta instanceof CartaMitos mitos) {
                 cbRazaMitos.setValue(mitos.getRazaMitos());
                 cbTipoMitos.setValue(mitos.getTipoMitos());
             }
         } finally {
             cargandoFormulario = false;
         }
+    }
 
+    private void activarModoEdicion(Carta carta) {
         actualizarPanelesJuego();
         mostrarFormularioCarta();
         btnRegistrar.setText("Guardar cambios");
         btnCancelar.setDisable(false);
         txtNombre.requestFocus();
-        mostrarInfo("Editando la carta " + seleccionada.getCodigo()
+        mostrarInfo("Editando la carta " + carta.getCodigo()
                 + ". Modifica los datos y presiona Guardar cambios.");
     }
 
@@ -571,20 +578,36 @@ public class MainController {
     }
 
     private void mostrarExito(String mensaje) {
-        mostrarMensaje(mensaje, "#eef5ec", "#a9cfa1", "#1e4620");
+        mostrarMensaje(mensaje, EstiloMensaje.EXITO);
     }
 
     private void mostrarInfo(String mensaje) {
-        mostrarMensaje(mensaje, "#eef3f8", "#a8c1d9", "#1f3a56");
+        mostrarMensaje(mensaje, EstiloMensaje.INFO);
     }
 
     private void mostrarError(String mensaje) {
-        mostrarMensaje(mensaje, "#fbeeee", "#e0a3a3", "#8a1f1f");
+        mostrarMensaje(mensaje, EstiloMensaje.ERROR);
     }
 
-    private void mostrarMensaje(String mensaje, String fondo, String borde, String texto) {
-        lblMensaje.setStyle("-fx-padding: 8 10 8 10; -fx-background-color: " + fondo
-                + "; -fx-border-color: " + borde + "; -fx-text-fill: " + texto + ";");
+    private void mostrarMensaje(String mensaje, EstiloMensaje estilo) {
+        lblMensaje.setStyle("-fx-padding: 8 10 8 10; -fx-background-color: " + estilo.fondo
+                + "; -fx-border-color: " + estilo.borde + "; -fx-text-fill: " + estilo.texto + ";");
         lblMensaje.setText(mensaje);
+    }
+
+    private enum EstiloMensaje {
+        EXITO("#eef5ec", "#a9cfa1", "#1e4620"),
+        INFO("#eef3f8", "#a8c1d9", "#1f3a56"),
+        ERROR("#fbeeee", "#e0a3a3", "#8a1f1f");
+
+        private final String fondo;
+        private final String borde;
+        private final String texto;
+
+        EstiloMensaje(String fondo, String borde, String texto) {
+            this.fondo = fondo;
+            this.borde = borde;
+            this.texto = texto;
+        }
     }
 }
