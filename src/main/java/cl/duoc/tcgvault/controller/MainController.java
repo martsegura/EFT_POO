@@ -482,20 +482,25 @@ public class MainController {
     }
 
     private void actualizarFiltro() {
-        String texto = normalizar(txtBuscar.getText());
+        String texto = normalizarTextoBusqueda(txtBuscar.getText());
+        filtradas.setPredicate(carta -> coincideConBusqueda(carta, texto));
+    }
 
-        filtradas.setPredicate(carta -> texto.isEmpty()
-                || normalizar(carta.getCodigo()).contains(texto)
-                || normalizar(carta.getNombre()).contains(texto)
-                || normalizar(carta.getColeccionista().getNombre()).contains(texto)
-                || normalizar(carta.getColeccionista().getRut()).contains(texto));
+    private static boolean coincideConBusqueda(Carta carta, String texto) {
+        if (texto.isEmpty()) {
+            return true;
+        }
+        return normalizarTextoBusqueda(carta.getCodigo()).contains(texto)
+                || normalizarTextoBusqueda(carta.getNombre()).contains(texto)
+                || normalizarTextoBusqueda(carta.getColeccionista().getNombre()).contains(texto)
+                || normalizarTextoBusqueda(carta.getColeccionista().getRut()).contains(texto);
     }
 
     /**
      * Unifica mayúsculas y quita tildes para que la búsqueda no dependa de
      * la forma exacta en que se escribió el dato.
      */
-    private static String normalizar(String texto) {
+    private static String normalizarTextoBusqueda(String texto) {
         String base = texto == null ? "" : texto.trim().toLowerCase(Locale.ROOT);
         return Normalizer.normalize(base, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
     }
