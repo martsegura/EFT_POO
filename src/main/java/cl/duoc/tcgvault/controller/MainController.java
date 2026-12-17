@@ -187,41 +187,48 @@ public class MainController {
     private void onRegistrar() {
         Carta carta;
         try {
-            carta = crearCartaDesdeFormulario();
-            if (cartaEnEdicion == null && carta.getEstado() != EstadoCarta.RECIBIDA) {
-                throw new IllegalArgumentException("Una carta nueva debe quedar en estado Recibida.");
-            }
-            int idExcluir = cartaEnEdicion == null ? 0 : cartaEnEdicion.getId();
-            if (cartaDAO.existeCodigo(carta.getCodigo(), idExcluir)) {
-                throw new IllegalArgumentException("El código " + carta.getCodigo()
-                        + " ya está registrado.");
-            }
-        } catch (IllegalArgumentException e) {
-            mostrarError(e.getMessage());
-            return;
-        } catch (PersistenciaException e) {
+            carta = prepararCartaParaGuardar();
+        } catch (IllegalArgumentException | PersistenciaException e) {
             mostrarError(e.getMessage());
             return;
         }
 
         try {
-            if (cartaEnEdicion == null) {
-                cartaDAO.insertar(carta);
-                cargarTabla();
-                limpiarFormulario();
-                mostrarExito("Carta " + carta.getCodigo() + " registrada correctamente.");
-            } else {
-                carta.setId(cartaEnEdicion.getId());
-                cartaDAO.actualizar(carta);
-                cargarTabla();
-                limpiarFormulario();
-                mostrarExito("Carta " + carta.getCodigo() + " actualizada correctamente.");
-            }
-        } catch (LimiteColeccionistaException e) {
-            mostrarError(e.getMessage());
-        } catch (PersistenciaException e) {
+            guardarCarta(carta);
+        } catch (LimiteColeccionistaException | PersistenciaException e) {
             mostrarError(e.getMessage());
         }
+    }
+
+    private Carta prepararCartaParaGuardar() throws PersistenciaException {
+        Carta carta = crearCartaDesdeFormulario();
+        validarCartaNueva(carta);
+        return carta;
+    }
+
+    private void validarCartaNueva(Carta carta) throws PersistenciaException {
+        if (cartaEnEdicion == null && carta.getEstado() != EstadoCarta.RECIBIDA) {
+            throw new IllegalArgumentException("Una carta nueva debe quedar en estado Recibida.");
+        }
+        int idExcluir = cartaEnEdicion == null ? 0 : cartaEnEdicion.getId();
+        if (cartaDAO.existeCodigo(carta.getCodigo(), idExcluir)) {
+            throw new IllegalArgumentException("El código " + carta.getCodigo()
+                    + " ya está registrado.");
+        }
+    }
+
+    private void guardarCarta(Carta carta) throws PersistenciaException {
+        boolean esNueva = cartaEnEdicion == null;
+        if (esNueva) {
+            cartaDAO.insertar(carta);
+        } else {
+            carta.setId(cartaEnEdicion.getId());
+            cartaDAO.actualizar(carta);
+        }
+        cargarTabla();
+        limpiarFormulario();
+        mostrarExito("Carta " + carta.getCodigo()
+                + (esNueva ? " registrada" : " actualizada") + " correctamente.");
     }
 
     @FXML
