@@ -118,6 +118,17 @@ public class MainController {
 
     @FXML
     private void initialize() {
+        inicializarCombos();
+        configurarColumnasTabla();
+        configurarTabla();
+        registrarListeners();
+
+        limpiarFormulario();
+        cargarColeccionistas();
+        cargarTabla();
+    }
+
+    private void inicializarCombos() {
         cbJuego.setItems(FXCollections.observableArrayList(Juego.values()));
         cbRareza.setItems(FXCollections.observableArrayList(Rareza.values()));
         cbCondicion.setItems(FXCollections.observableArrayList(Condicion.values()));
@@ -128,7 +139,9 @@ public class MainController {
         cbTipoMagic.setItems(FXCollections.observableArrayList(CartaMagic.TipoMagic.values()));
         cbRazaMitos.setItems(FXCollections.observableArrayList(CartaMitos.RazaMitos.values()));
         cbTipoMitos.setItems(FXCollections.observableArrayList(CartaMitos.TipoMitos.values()));
+    }
 
+    private void configurarColumnasTabla() {
         colId.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().getId()));
         colJuego.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipo()));
         colCodigo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCodigo()));
@@ -139,11 +152,15 @@ public class MainController {
         colPrecio.setCellValueFactory(c ->
                 new SimpleStringProperty(formatearPrecio(c.getValue().calcularPrecioVenta())));
         colDetalle.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().generarEtiqueta()));
+    }
 
+    private void configurarTabla() {
         tabla.setItems(filtradas);
         tabla.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         tabla.setPlaceholder(new Label("No hay cartas para mostrar."));
+    }
 
+    private void registrarListeners() {
         cbJuego.valueProperty().addListener((obs, anterior, actual) -> {
             if (!cargandoFormulario) {
                 limpiarCombosJuego();
@@ -158,10 +175,6 @@ public class MainController {
         cbTipoMagic.valueProperty().addListener((obs, anterior, actual) -> actualizarVistaPrevia());
         cbRazaMitos.valueProperty().addListener((obs, anterior, actual) -> actualizarVistaPrevia());
         cbTipoMitos.valueProperty().addListener((obs, anterior, actual) -> actualizarVistaPrevia());
-
-        limpiarFormulario();
-        cargarColeccionistas();
-        cargarTabla();
     }
 
     // ---------------------------------------------------------------- acciones
