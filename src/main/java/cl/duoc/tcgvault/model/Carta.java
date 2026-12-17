@@ -50,7 +50,7 @@ public abstract class Carta implements Etiquetable {
 
     private static String validarCodigo(String codigo, Juego juego) {
         String limpio = codigo == null ? "" : codigo.trim().toUpperCase(Locale.ROOT);
-        if (!limpio.matches(juego.getPrefijo() + "-\\d{4}")) {
+        if (!limpio.matches(juego.getPrefijo() + SUFIJO_CODIGO_REGEX)) {
             throw new IllegalArgumentException(
                     "El código debe tener el formato " + juego.getPrefijo() + "-0001.");
         }
@@ -82,7 +82,7 @@ public abstract class Carta implements Etiquetable {
 
     public void setNombre(String nombre) {
         String limpio = nombre == null ? "" : nombre.trim();
-        if (limpio.length() < 2 || limpio.length() > 80) {
+        if (limpio.length() < NOMBRE_MIN || limpio.length() > NOMBRE_MAX) {
             throw new IllegalArgumentException("El nombre debe tener entre 2 y 80 caracteres.");
         }
         this.nombre = limpio;
@@ -115,7 +115,7 @@ public abstract class Carta implements Etiquetable {
     }
 
     public void setPrecioBase(int precioBase) {
-        if (precioBase < 1_000 || precioBase > 10_000_000) {
+        if (precioBase < PRECIO_BASE_MIN || precioBase > PRECIO_BASE_MAX) {
             throw new IllegalArgumentException("El precio base debe estar entre $1.000 y $10.000.000.");
         }
         this.precioBase = precioBase;
