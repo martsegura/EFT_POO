@@ -442,14 +442,17 @@ public class MainController {
 
     private int leerPrecio(String texto) {
         try {
-            String limpio = texto == null ? "" : texto.trim()
-                    .replace("$", "")
-                    .replace(".", "")
-                    .replace(" ", "");
-            return Integer.parseInt(limpio);
+            return Integer.parseInt(limpiarTextoPrecio(texto));
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("El precio base debe ser un número entero.");
         }
+    }
+
+    private static String limpiarTextoPrecio(String texto) {
+        return texto == null ? "" : texto.trim()
+                .replace("$", "")
+                .replace(".", "")
+                .replace(" ", "");
     }
 
     private void actualizarPanelesJuego() {
@@ -534,12 +537,10 @@ public class MainController {
     }
 
     private void seleccionarColeccionista(int id) {
-        for (Coleccionista coleccionista : cbColeccionista.getItems()) {
-            if (coleccionista.getId() == id) {
-                cbColeccionista.setValue(coleccionista);
-                return;
-            }
-        }
+        cbColeccionista.getItems().stream()
+                .filter(coleccionista -> coleccionista.getId() == id)
+                .findFirst()
+                .ifPresent(cbColeccionista::setValue);
     }
 
     private void limpiarCombosJuego() {
