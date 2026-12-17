@@ -169,12 +169,16 @@ public class MainController {
         });
         txtBuscar.textProperty().addListener((obs, anterior, actual) -> actualizarFiltro());
 
-        cbTipoPokemon.valueProperty().addListener((obs, anterior, actual) -> actualizarVistaPrevia());
-        cbEtapaPokemon.valueProperty().addListener((obs, anterior, actual) -> actualizarVistaPrevia());
-        cbColorMagic.valueProperty().addListener((obs, anterior, actual) -> actualizarVistaPrevia());
-        cbTipoMagic.valueProperty().addListener((obs, anterior, actual) -> actualizarVistaPrevia());
-        cbRazaMitos.valueProperty().addListener((obs, anterior, actual) -> actualizarVistaPrevia());
-        cbTipoMitos.valueProperty().addListener((obs, anterior, actual) -> actualizarVistaPrevia());
+        registrarListenerVistaPrevia(cbTipoPokemon);
+        registrarListenerVistaPrevia(cbEtapaPokemon);
+        registrarListenerVistaPrevia(cbColorMagic);
+        registrarListenerVistaPrevia(cbTipoMagic);
+        registrarListenerVistaPrevia(cbRazaMitos);
+        registrarListenerVistaPrevia(cbTipoMitos);
+    }
+
+    private void registrarListenerVistaPrevia(ComboBox<?> combo) {
+        combo.valueProperty().addListener((obs, anterior, actual) -> actualizarVistaPrevia());
     }
 
     // ---------------------------------------------------------------- acciones
