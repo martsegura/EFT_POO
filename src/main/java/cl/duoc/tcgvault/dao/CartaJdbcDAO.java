@@ -14,6 +14,7 @@ import cl.duoc.tcgvault.model.Rareza;
 import cl.duoc.tcgvault.model.ReglaLimiteColeccionista;
 
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -229,7 +230,7 @@ public class CartaJdbcDAO implements CartaDAO {
         ps.setString(4, carta.getRareza().toString());
         ps.setString(5, carta.getCondicion().toString());
         ps.setInt(6, carta.getPrecioBase());
-        ps.setDate(7, java.sql.Date.valueOf(carta.getFechaIngreso()));
+        ps.setDate(7, Date.valueOf(carta.getFechaIngreso()));
         ps.setString(8, carta.getEstado().name());
         ps.setInt(9, carta.getColeccionista().getId());
     }
