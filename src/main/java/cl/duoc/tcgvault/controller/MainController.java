@@ -23,6 +23,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
@@ -238,30 +239,28 @@ public class MainController {
     }
 
     private void mostrarFormularioCarta() {
-        panelRegistro.setVisible(true);
-        panelRegistro.setManaged(true);
-        formularioCarta.setVisible(true);
-        formularioCarta.setManaged(true);
-        formularioColeccionista.setVisible(false);
-        formularioColeccionista.setManaged(false);
+        mostrarSoloFormulario(formularioCarta);
     }
 
     private void mostrarFormularioColeccionista() {
-        panelRegistro.setVisible(true);
-        panelRegistro.setManaged(true);
-        formularioCarta.setVisible(false);
-        formularioCarta.setManaged(false);
-        formularioColeccionista.setVisible(true);
-        formularioColeccionista.setManaged(true);
+        mostrarSoloFormulario(formularioColeccionista);
+    }
+
+    private void mostrarSoloFormulario(VBox formulario) {
+        mostrarNodo(panelRegistro, true);
+        mostrarNodo(formularioCarta, formulario == formularioCarta);
+        mostrarNodo(formularioColeccionista, formulario == formularioColeccionista);
     }
 
     private void ocultarFormularios() {
-        panelRegistro.setVisible(false);
-        panelRegistro.setManaged(false);
-        formularioCarta.setVisible(false);
-        formularioCarta.setManaged(false);
-        formularioColeccionista.setVisible(false);
-        formularioColeccionista.setManaged(false);
+        mostrarNodo(panelRegistro, false);
+        mostrarNodo(formularioCarta, false);
+        mostrarNodo(formularioColeccionista, false);
+    }
+
+    private static void mostrarNodo(Node nodo, boolean visible) {
+        nodo.setVisible(visible);
+        nodo.setManaged(visible);
     }
 
     @FXML
@@ -424,12 +423,9 @@ public class MainController {
 
     private void actualizarPanelesJuego() {
         Juego juego = cbJuego.getValue();
-        panelPokemon.setVisible(juego == Juego.POKEMON);
-        panelPokemon.setManaged(juego == Juego.POKEMON);
-        panelMagic.setVisible(juego == Juego.MAGIC);
-        panelMagic.setManaged(juego == Juego.MAGIC);
-        panelMitos.setVisible(juego == Juego.MITOS);
-        panelMitos.setManaged(juego == Juego.MITOS);
+        mostrarNodo(panelPokemon, juego == Juego.POKEMON);
+        mostrarNodo(panelMagic, juego == Juego.MAGIC);
+        mostrarNodo(panelMitos, juego == Juego.MITOS);
         txtCodigo.setPromptText(juego == null ? "Ej: PKM-0001" : "Ej: " + juego.getPrefijo() + "-0001");
         actualizarVistaPrevia();
     }
